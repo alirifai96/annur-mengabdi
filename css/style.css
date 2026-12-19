@@ -366,3 +366,8 @@ select.chip.on { background-color: var(--p-l); color: var(--p-d); border-color: 
 .aktivitas, .daftar, .batang-h { grid-template-columns: minmax(0, 1fr); }
 .aktivitas .a > *, .daftar > .item > * { min-width: 0; }
 .nw { white-space: nowrap; }
+/* Halaman awal: logo resmi Santri An-Nur Mengabdi */
+.hero-logo { background: #fff; text-align: center; padding: calc(var(--top-safe) + 12px) 16px 52px; border-bottom: 4px solid var(--emas); }
+.hero-logo img { width: min(100%, 460px); height: auto; display: block; margin: 0 auto; }
+.logo img { width: 60px; height: 60px; object-fit: contain; }
+.sisi .merek img { padding: 2px; }
