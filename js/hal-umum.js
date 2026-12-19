@@ -18,9 +18,7 @@
   Router.daftar('', { tamu: true, judul: 'Masuk', render: function (ctx) {
     var tulis = function (awal) {
       var prog = awal && awal.program;
-      ctx.el.innerHTML = '<div class="layar"><div class="hero"><div class="logo"><img src="./img/logo.svg" alt="Logo Pondok Pesantren An-Nur"></div>' +
-        '<small style="letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-size:11px">' + esc((awal && awal.lembaga && awal.lembaga.nama) || 'Pondok Pesantren An-Nur') + '</small>' +
-        '<h1>AN-NUR MENGABDI</h1><p>Monitoring & Dokumentasi Pengabdian Santri</p></div>' +
+      ctx.el.innerHTML = '<div class="layar"><div class="hero-logo"><img src="./img/logo-lengkap.jpg" alt="Santri An-Nur Mengabdi — Berkhidmat untuk Pesantren, Umat dan Negeri" width="1024" height="683"></div>' +
         '<div class="pilihan"><button data-ke="#/santri-masuk"><span class="ik">' + ik('santri') + '</span><span style="flex:1"><b>Santri</b><small>Kirim dokumentasi harian</small></span>' + ik('kanan', 'chevron') + '</button>' +
         '<button data-ke="#/staf-masuk"><span class="ik">' + ik('perisai') + '</span><span style="flex:1"><b>Pembimbing / Admin</b><small>Pantau & kelola kegiatan</small></span>' + ik('kanan', 'chevron') + '</button></div>' +
         '<div class="kaki-awal">' + (prog ? '<span class="lencana l-garis-emas">' + ik('kalender') + ' Program aktif: ' + esc(prog.nama) + '</span>' : '') +
@@ -102,7 +100,7 @@
     return Q('pub.staf', {}).then(function (daftar) {
       var opsi = function (p, label) { var l = daftar.filter(function (u) { return u.peran === p; }); return l.length ? '<optgroup label="' + label + '">' + l.map(function (u) { return '<option value="' + u.id + '">' + esc(u.nama) + '</option>'; }).join('') + '</optgroup>' : ''; };
       ctx.el.innerHTML = '<div class="layar"><div class="bilah-atas"><button class="btn ikon" data-kembali aria-label="Kembali">' + ik('kiri') + '</button><h2>Pembimbing / Admin</h2></div>' +
-        '<div class="isi-login" style="padding-top:28px"><div class="kartu tumpuk lega"><div class="tengah"><div class="logo" style="margin-bottom:10px;box-shadow:var(--bayang)"><img src="./img/logo.svg" alt=""></div><h2>Masuk Pembimbing / Admin</h2></div>' +
+        '<div class="isi-login" style="padding-top:28px"><div class="kartu tumpuk lega"><div class="tengah"><div class="logo" style="margin-bottom:10px;box-shadow:var(--bayang)"><img src="./img/logo.png" alt=""></div><h2>Masuk Pembimbing / Admin</h2></div>' +
         '<form id="fMasuk" class="tumpuk lega" autocomplete="off"><div class="isian"><label for="akun">Nama akun</label><select class="masukan" id="akun" required><option value="">— Pilih nama Anda —</option>' + opsi('pembimbing', 'Pembimbing') + opsi('admin', 'Admin') + '</select></div>' +
         '<div class="isian"><label for="pin">PIN</label><div style="position:relative"><input class="masukan" id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="••••••" required autocomplete="current-password" style="letter-spacing:.3em;font-size:18px"><button type="button" class="btn ikon" id="lihat" style="position:absolute;right:2px;top:1px" aria-label="Tampilkan PIN">' + ik('mata') + '</button></div>' +
         '<small class="redup">Login pertama: PIN awal = 4 angka terakhir nomor HP Anda (pembimbing).</small></div>' +

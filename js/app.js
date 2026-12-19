@@ -22,7 +22,7 @@
       if (!p) return '#/';
       if (Sesi.me.wajibGanti && id !== 'ganti-pin') return '#/ganti-pin';
       if (def.peran.indexOf(p) < 0) return AWAL[p];
-      if (p === 'santri' && Sesi.me.butuhProfil && id !== 's/profil') return '#/s/profil';
+      if (p === 'santri' && Sesi.me.butuhProfil && id !== 's/profil' && id !== 'keluar') return '#/s/profil';   // keluar selalu diizinkan
       return null;
     },
     /* Kelompok terpilih (pembimbing & admin) */
@@ -81,7 +81,7 @@
       }).join('') + '</nav>';
     },
     sisi: function (peran) {
-      return '<aside class="sisi"><div class="merek"><img src="./img/logo.svg" alt=""><div><b>AN-NUR MENGABDI</b><small>' + (peran === 'admin' ? 'Admin Utama' : 'Pembimbing') + '</small></div></div><nav>' +
+      return '<aside class="sisi"><div class="merek"><img src="./img/logo.png" alt=""><div><b>AN-NUR MENGABDI</b><small>' + (peran === 'admin' ? 'Admin Utama' : 'Pembimbing') + '</small></div></div><nav>' +
         MENU[peran].map(function (m) { return '<a href="#/' + m[0] + '">' + ik(m[1]) + '<span>' + m[2] + '</span>' + (m[3] === 'lokasi' ? '<span class="titik" data-badge="lokasi" hidden></span>' : '') + '</a>'; }).join('') +
         '</nav><div class="bawah"><a href="#/keluar">' + ik('keluar') + '<span>Keluar</span></a></div></aside>';
     },
@@ -130,12 +130,12 @@
     var p = Sesi.peran(), m = MENU[p] || [];
     A.Data.prefetch(m.slice(0, 5).reduce(function (acc, x) { var d = Halaman[x[0]]; return d && d.muat ? acc.concat(d.muat({})) : acc; }, []));
   }
-  App.setelahMasuk = function () { prefetchPeran(); };
+  App.setelahMasuk = function () { if (Sesi.me && (Sesi.me.wajibGanti || Sesi.me.butuhProfil)) return; prefetchPeran(); };
 
   function mulai() {
     W.addEventListener('hashchange', function () { Router.jalan(); });
     if (!A.API.siap()) {
-      $('#app').innerHTML = '<div class="layar"><div class="hero"><div class="logo"><img src="./img/logo.svg" alt=""></div><h1>AN-NUR MENGABDI</h1><p>Konfigurasi belum lengkap</p></div><div class="isi-login"><div class="catatan emas">' + ik('awas') + '<div>Alamat server belum diisi. Buka berkas <b>js/config.js</b>, isi <b>GAS_URL</b> dengan URL Aplikasi Web (berakhiran <code>/exec</code>), lalu unggah ulang.</div></div></div></div>';
+      $('#app').innerHTML = '<div class="layar"><div class="hero"><div class="logo"><img src="./img/logo.png" alt=""></div><h1>AN-NUR MENGABDI</h1><p>Konfigurasi belum lengkap</p></div><div class="isi-login"><div class="catatan emas">' + ik('awas') + '<div>Alamat server belum diisi. Buka berkas <b>js/config.js</b>, isi <b>GAS_URL</b> dengan URL Aplikasi Web (berakhiran <code>/exec</code>), lalu unggah ulang.</div></div></div></div>';
       return;
     }
     var punya = Sesi.muatAwal(), bootLama = punya ? Sesi.bootTersimpan() : null;
@@ -144,10 +144,10 @@
       A.API.panggil('auth.boot', {}, { diam: true }).then(function (b) {
         if (A.hashData(b) !== A.hashData(bootLama)) { Sesi.terapkanBoot(b); App.gambarUlangShell(); }
       }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') Sesi.berakhir(er.message); });
-      prefetchPeran();
+      if (!Sesi.me.wajibGanti) prefetchPeran();
     } else if (punya) {
-      $('#app').innerHTML = '<div class="layar" style="display:grid;place-items:center"><div class="tengah redup"><div class="logo"><img src="./img/logo.svg" alt=""></div>Memuat…</div></div>';
-      Sesi.muatBoot().then(function () { Router.jalan(); prefetchPeran(); }).catch(function (e) {
+      $('#app').innerHTML = '<div class="layar" style="display:grid;place-items:center"><div class="tengah redup"><div class="logo"><img src="./img/logo.png" alt=""></div>Memuat…</div></div>';
+      Sesi.muatBoot().then(function () { Router.jalan(); App.setelahMasuk(); }).catch(function (e) {
         if (e.code === 'AUTH_REQUIRED' || !Sesi.me) { Sesi.hapus(); Router.ke('#/', true); Router.jalan(); return; }
         if (e.code === 'GANTI_PIN') { Router.jalan(); return; }
         $('#app').innerHTML = '<div class="layar" style="display:grid;place-items:center;padding:24px"><div class="kartu" style="max-width:420px">' + A.UI.kosong('awas', 'Tidak dapat terhubung', e.message, '<button class="btn" onclick="location.reload()">Coba lagi</button>') + '</div></div>';

@@ -96,7 +96,7 @@
         if (!res.ok) {
           var er = res.error || {};
           if (er.code === 'AUTH_REQUIRED' && action.indexOf('auth.') !== 0) Sesi.berakhir(er.message);
-          if (er.code === 'GANTI_PIN') Router.ke('#/ganti-pin');
+          if (er.code === 'GANTI_PIN' && Router.saatIni !== 'ganti-pin') Router.ke('#/ganti-pin');
           throw new ApiError(er.code, er.message, er.fields);
         }
         if (!BACA[action] && action !== 'batch') Data.setelahTulis(o.sesudah, res.sesudah);
@@ -172,7 +172,7 @@
                 var r = hasil[i] || {};
                 if (r.tokenBaru) { API.token = r.tokenBaru; Sesi.simpanToken(r.tokenBaru); }
                 if (r.ok) j.ok(r.data);
-                else { var e = r.error || {}; if (e.code === 'AUTH_REQUIRED') Sesi.berakhir(e.message); if (e.code === 'GANTI_PIN') Router.ke('#/ganti-pin'); j.gagal(new ApiError(e.code, e.message)); }
+                else { var e = r.error || {}; if (e.code === 'AUTH_REQUIRED') Sesi.berakhir(e.message); if (e.code === 'GANTI_PIN' && Router.saatIni !== 'ganti-pin') Router.ke('#/ganti-pin'); j.gagal(new ApiError(e.code, e.message)); }
               });
             }, function (er) { paket.forEach(function (j) { j.gagal(er); }); });
         })(paket);
@@ -370,7 +370,7 @@
       this.render(def, false);
     },
     render: function (def, diam, senyap) {
-      var self = this, sq = ++this.seq, wadah = $('#isi'); if (!wadah) return;
+      this.kotor = false; var self = this, sq = ++this.seq, wadah = $('#isi'); if (!wadah) return;
       var el = document.createElement('div'), skel = null, idHal = this.saatIni;
       var ctx = { el: el, q: this.q, id: idHal, basi: function () { return sq !== self.seq; }, _nanti: [], nanti: function (fn) { this._nanti.push(fn); },
         on: function (ev, sel, fn) { el.addEventListener(ev, function (e) { var t = e.target.closest(sel); if (t && el.contains(t)) fn(e, t); }); },
@@ -393,10 +393,16 @@
         $('#cobaLagi').onclick = function () { self.render(def, false); };
       });
     },
-    segarkanDiam: debounce(function () { var def = Halaman[Router.saatIni]; if (def && !$('.latar') && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) Router.render(def, true, true); }, 120),
+    segarkanDiam: debounce(function () {
+      var def = Halaman[Router.saatIni];
+      // jangan gambar ulang bila halaman tanpa data, ada jendela terbuka, atau pengguna sedang/sudah mengetik (isian tidak boleh hilang)
+      if (!def || !def.muat || $('.latar') || Router.kotor || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) return;
+      Router.render(def, true, true);
+    }, 120),
     muatUlang: function () { var def = Halaman[this.saatIni]; if (def) this.render(def, true); }
   };
 
+  document.addEventListener('input', function (e) { if (e.target.closest && e.target.closest('#isi')) Router.kotor = true; }, true);
   W.addEventListener('pagehide', function () { if (Sesi.me) Data.simpanSekarang(); });
 
   /* ---------------- Ekspor ke global ---------------- */
