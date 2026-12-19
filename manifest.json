@@ -1,0 +1,17 @@
+{
+  "name": "AN-NUR MENGABDI",
+  "short_name": "An-Nur Mengabdi",
+  "description": "Monitoring & dokumentasi pengabdian santri Pondok Pesantren An-Nur",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F8F7",
+  "theme_color": "#0F766E",
+  "lang": "id",
+  "icons": [
+    { "src": "./img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./img/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
