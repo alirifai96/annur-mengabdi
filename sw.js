@@ -1,8 +1,8 @@
 /* AN-NUR MENGABDI — service worker: aset statis cache-dulu + segarkan di latar.
  * Permintaan ke Google Apps Script TIDAK pernah di-cache. Naikkan VERSI setiap rilis. */
-var VERSI = 'an-nur-v1.0.0';
+var VERSI = 'an-nur-v1.0.1';
 var ASET = ['./', './index.html', './css/style.css', './js/config.js', './js/inti.js', './js/hal-umum.js', './js/hal-santri.js', './js/hal-staf.js', './js/hal-admin.js', './js/app.js',
-  './manifest.json', './img/logo.svg', './img/icon-192.png', './img/icon-512.png'];
+  './manifest.json', './img/logo.png', './img/logo-lengkap.jpg', './img/icon-192.png', './img/icon-512.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSI).then(function (c) { return c.addAll(ASET); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSI; }).map(function (k) { return caches.delete(k); })); })); self.clients.claim(); });
 self.addEventListener('fetch', function (e) {
