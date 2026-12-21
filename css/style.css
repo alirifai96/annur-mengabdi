@@ -165,8 +165,19 @@ select.chip.on { background-color: var(--p-l); color: var(--p-d); border-color: 
 .latar.kanan .modal { border-radius: 0; height: 100dvh; max-height: none; max-width: 480px; animation: geser .25s ease-out; }
 @keyframes geser { from { transform: translateX(40px); opacity: .4; } }
 .latar.gelap { background: rgba(0,0,0,.92); align-items: center; }
-.penampil { width: 100%; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; color: #fff; }
+.penampil { width: 100%; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; color: #fff; }
 .penampil .atas, .penampil .bawah { padding: 12px 16px; display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.penampil .atas { padding-top: max(12px, env(safe-area-inset-top)); padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(12px, env(safe-area-inset-right)); background: linear-gradient(rgba(0,0,0,.55), transparent); position: relative; z-index: 2; }
+.penampil .atas > div { min-width: 0; } .penampil .atas b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.penampil .bawah { flex-direction: column; align-items: stretch; padding-bottom: max(14px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+.penampil .ket-foto { opacity: .9; max-height: 5.5em; overflow: auto; }
+.penampil .aksi-foto { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.penampil .tutup-foto { width: 48px; height: 48px; flex: none; background: rgba(255,255,255,.18) !important; border-radius: 50%; }
+.penampil .tutup-foto svg { width: 24px; height: 24px; }
+.penampil .gbr { touch-action: pan-y pinch-zoom; transition: opacity .15s; }
+.penampil .btn.garis { color: #fff; border-color: rgba(255,255,255,.6); background: transparent; }
+@media (max-width: 719px) { .penampil .aksi-foto { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); } .penampil .aksi-foto .btn { justify-content: center; min-height: 44px; } }
+@media (min-width: 720px) { .penampil .tutup-bawah { display: none; } }
 .penampil .gbr { display: grid; place-items: center; overflow: hidden; padding: 0 8px; } .penampil .gbr img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
 .penampil .btn.ikon { color: #fff; } .penampil .btn.ikon:hover { background: rgba(255,255,255,.12); }
 @media (min-width: 720px) {
@@ -404,3 +415,10 @@ select.chip.on { background-color: var(--p-l); color: var(--p-d); border-color: 
 .pantau-kartu .aksi-p.satu { grid-template-columns: 1fr; }
 .lencana.l-kelas { background: #E6F4F1; color: #0F766E; font-weight: 600; }
 .segmen button svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }
+/* v1.2: penampil foto & jendela lebih ramah HP */
+.latar.gelap { background: #000; }
+@media (max-width: 560px) {
+  .modal-k .btn { flex: 1 1 auto; justify-content: center; min-height: 46px; }
+  .modal .modal-h .btn.ikon { width: 44px; height: 44px; }
+  .masukan, select.masukan, textarea.masukan { font-size: 16px; }   /* cegah iPhone memperbesar layar saat mengetik */
+}

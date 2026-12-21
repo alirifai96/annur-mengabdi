@@ -7,15 +7,21 @@
   /* ---------- Penampil foto (dipakai semua peran) ---------- */
   A.lihatFoto = function (info, opsi) {
     opsi = opsi || {};
-    var m = UI.modal({ gelap: true, html: '<div class="penampil"><div class="atas"><div><b>' + esc(info.judul || 'Dokumentasi') + '</b><div class="kecil" style="opacity:.75">' + esc(info.sub || '') + '</div></div><button class="btn ikon" data-tutup aria-label="Tutup">' + ik('silang') + '</button></div>' +
+    var m = UI.modal({ gelap: true, html: '<div class="penampil"><div class="atas"><div><b>' + esc(info.judul || 'Dokumentasi') + '</b><div class="kecil" style="opacity:.75">' + esc(info.sub || '') + '</div></div><button class="btn ikon tutup-foto" data-tutup aria-label="Tutup foto">' + ik('silang') + '</button></div>' +
       '<div class="gbr"><div class="tengah" style="opacity:.8"><span class="putar" style="display:inline-block;width:28px;height:28px;border:3px solid #fff;border-right-color:transparent;border-radius:50%;animation:putar .7s linear infinite"></span><div class="kecil" style="margin-top:8px">Memuat foto asli…</div></div></div>' +
-      '<div class="bawah"><div class="kecil" style="opacity:.85;flex:1">' + esc(info.ket || '') + '</div>' + (opsi.aksi || '') + '<button class="btn putih kecil" data-unduh disabled>' + ik('unduh') + 'Unduh asli</button></div></div>' });
+      '<div class="bawah">' + (info.ket ? '<div class="ket-foto kecil">' + esc(info.ket) + '</div>' : '') + '<div class="aksi-foto">' + (opsi.aksi || '') + '<button class="btn putih kecil" data-unduh disabled>' + ik('unduh') + 'Unduh asli</button><button class="btn garis kecil tutup-bawah" data-tutup>' + ik('silang') + 'Tutup</button></div></div></div>' });
     var data = null;
     A.API.panggil('dok.foto', { id: info.id }, { diam: true }).then(function (r) {
       data = r; if (!m.el.isConnected) return;
       $('.gbr', m.el).innerHTML = '<img src="' + r.data + '" alt="Foto dokumentasi">'; $('[data-unduh]', m.el).disabled = false;
     }).catch(function (e) { $('.gbr', m.el).innerHTML = '<div class="tengah">' + esc(e.message) + '</div>'; });
     $('[data-unduh]', m.el).onclick = function () { if (data) A.unduhData(data.data, data.nama); };
+    /* HP: ketuk area gelap di luar foto atau usap ke bawah untuk menutup */
+    var gbr = $('.gbr', m.el), y0 = null, x0 = 0;
+    gbr.addEventListener('click', function (e) { if (e.target === gbr || e.target.classList.contains('tengah')) m.tutup(); });
+    gbr.addEventListener('touchstart', function (e) { y0 = e.touches.length === 1 ? e.touches[0].clientY : null; x0 = e.touches[0].clientX; }, { passive: true });
+    gbr.addEventListener('touchmove', function (e) { if (y0 == null || e.touches.length > 1 || (W.visualViewport && W.visualViewport.scale > 1.05)) { y0 = null; gbr.style.transform = ''; return; } var dy = e.touches[0].clientY - y0; if (dy > 0) { gbr.style.transform = 'translateY(' + dy + 'px)'; gbr.style.opacity = String(Math.max(.35, 1 - dy / 400)); } }, { passive: true });
+    gbr.addEventListener('touchend', function (e) { var dy = y0 == null ? 0 : e.changedTouches[0].clientY - y0, dx = Math.abs(e.changedTouches[0].clientX - x0); y0 = null; if (dy > 110 && dx < 80) return m.tutup(); gbr.style.transform = ''; gbr.style.opacity = ''; });
     if (opsi.siap) opsi.siap(m);
     return m;
   };

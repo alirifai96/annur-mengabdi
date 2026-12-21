@@ -22,7 +22,6 @@
   var STATUS_CLS = { 'Hadir': 'l-hadir', 'Belum Mengirim': 'l-belum', 'Izin': 'l-izin', 'Tidak Hadir': 'l-alpa', 'Menunggu': 'l-emas', 'Ditolak': 'l-tolak' };
   var STATUS_LABEL = { 'Menunggu': 'Menunggu Verifikasi', 'Ditolak': 'Foto Ditolak' };
   function lencanaStatus(s) { return s ? '<span class="lencana ' + (STATUS_CLS[s] || '') + '">' + esc(STATUS_LABEL[s] || s) + '</span>' : ''; }
-  var PUB_CLS = { 'Baru Diunggah': 'l-belum', 'Layak Publikasi': 'l-hadir', 'Tidak untuk Publikasi': 'l-alpa', 'Sudah Dipublikasikan': 'l-emas' };
 
   /* ---------------- Ikon (garis, gaya Lucide) ---------------- */
   var P = {
@@ -223,6 +222,25 @@
   };
 
   /* ---------------- Toast, modal, konfirmasi ---------------- */
+  /* ---------- Tombol Kembali (HP) menutup jendela/foto yang terbuka, bukan keluar halaman ---------- */
+  var Riwayat = {
+    n: 0, tumpuk: [], kembali: false, antre: [],
+    atas: function () { return this.tumpuk[this.tumpuk.length - 1]; },
+    dorong: function (item) { try { history.pushState({ anModal: item.id }, ''); item.punyaEntri = true; } catch (e) { } },
+    pasang: function (item) { this.tumpuk.push(item); if (this.kembali) this.antre.push(function () { if (item.el.isConnected) Riwayat.dorong(item); }); else this.dorong(item); },
+    lepas: function (item, dariKembali) {
+      var i = this.tumpuk.indexOf(item); if (i >= 0) this.tumpuk.splice(i, 1);
+      if (!dariKembali && item.punyaEntri && history.state && history.state.anModal === item.id) { this.kembali = true; history.back(); }
+    },
+    tunda: function (fn) { if (this.kembali) { this.antre.push(fn); return true; } return false; }
+  };
+  W.addEventListener('popstate', function (e) {
+    if (Riwayat.kembali) { Riwayat.kembali = false; var q = Riwayat.antre; Riwayat.antre = []; q.forEach(function (fn) { fn(); }); return; }
+    var st = e.state && e.state.anModal;
+    for (var i = Riwayat.tumpuk.length - 1; i >= 0; i--) { var it = Riwayat.tumpuk[i]; if (!it.el.isConnected) { Riwayat.tumpuk.splice(i, 1); continue; } if (st && it.id <= st) break; it.tutup(undefined, true); }
+  });
+  setInterval(function () { Riwayat.tumpuk = Riwayat.tumpuk.filter(function (it) { return it.el.isConnected; }); }, 5000);
+
   var UI = {
     toast: function (pesan, jenis) {
       var box = $('#toasts'); if (!box) return;
@@ -236,10 +254,23 @@
       var lt = document.createElement('div'); lt.className = 'latar' + (o.kanan ? ' kanan' : '') + (o.gelap ? ' gelap' : '');
       lt.innerHTML = o.gelap ? o.html : '<div class="modal" role="dialog" aria-modal="true"><div class="pegangan"></div><div class="modal-h"><h3>' + esc(o.judul || '') + '</h3><button class="btn ikon" data-tutup aria-label="Tutup">' + ik('silang') + '</button></div><div class="modal-b">' + (o.html || '') + '</div>' + (o.kaki ? '<div class="modal-k">' + o.kaki + '</div>' : '') + '</div>';
       document.body.appendChild(lt); document.body.style.overflow = 'hidden';
-      var tutup = function (v) { if (!lt.isConnected) return; lt.remove(); if (!$('.latar')) document.body.style.overflow = ''; document.removeEventListener('keydown', esc_); if (o.saatTutup) o.saatTutup(v); };
-      var esc_ = function (e) { if (e.key === 'Escape') tutup(); };
+      var item = { id: ++Riwayat.n, el: lt };
+      var tutup = function (v, dariKembali) {
+        if (!lt.isConnected) return;
+        lt.remove(); if (!$('.latar')) document.body.style.overflow = '';
+        document.removeEventListener('keydown', esc_);
+        Riwayat.lepas(item, dariKembali);
+        if (o.saatTutup) o.saatTutup(v);
+      };
+      item.tutup = tutup;
+      var esc_ = function (e) { if (e.key === 'Escape' && Riwayat.atas() === item) tutup(); };
       document.addEventListener('keydown', esc_);
-      lt.addEventListener('click', function (e) { if (e.target === lt || e.target.closest('[data-tutup]')) tutup(); });
+      lt.addEventListener('click', function (e) {
+        var a = e.target.closest('a[href^="#/"]');
+        if (a && !a.target) { e.preventDefault(); tutup(); Router.ke(a.getAttribute('href')); return; }   /* tautan di dalam modal: tutup dulu, baru pindah */
+        if (e.target === lt || e.target.closest('[data-tutup]')) tutup();
+      });
+      Riwayat.pasang(item);
       var m = { el: lt, tutup: tutup };
       if (o.siap) o.siap(m);
       var f = $('input:not([type=hidden]):not([readonly]),select,textarea', lt); if (f && !o.tanpaFokus && W.innerWidth > 720) setTimeout(function () { f.focus(); }, 60);
@@ -354,7 +385,7 @@
   var Router = {
     seq: 0, saatIni: null, q: {}, el: null, ditangguhkan: false,
     daftar: function (id, def) { Halaman[id] = def; },
-    ke: function (hash, ganti) { if (location.hash === hash) { this.jalan(); return; } if (ganti) location.replace(hash); else location.hash = hash; },
+    ke: function (hash, ganti) { var self = this; if (Riwayat.tunda(function () { self.ke(hash, ganti); })) return; if (location.hash === hash) { this.jalan(); return; } if (ganti) location.replace(hash); else location.hash = hash; },
     urai: function () {
       var h = (location.hash || '#/').slice(1), qi = h.indexOf('?'), path = qi >= 0 ? h.slice(0, qi) : h, q = {};
       if (qi >= 0) h.slice(qi + 1).split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) q[decodeURIComponent(p[0])] = decodeURIComponent(p[1] || ''); });
@@ -408,6 +439,6 @@
 
   /* ---------------- Ekspor ke global ---------------- */
   W.AN = { CFG: CFG, esc: esc, $: $, $$: $$, debounce: debounce, jeda: jeda, tgl: tgl, hariTgl: hariTgl, inisial: inisial, geserTgl: geserTgl, waLink: waLink,
-    lencanaStatus: lencanaStatus, PUB_CLS: PUB_CLS, STATUS_CLS: STATUS_CLS, STATUS_LABEL: STATUS_LABEL, ik: ik, API: API, Data: Data, Q: Q, T: T, Sesi: Sesi, UI: UI, Gambar: Gambar,
+    lencanaStatus: lencanaStatus, STATUS_CLS: STATUS_CLS, STATUS_LABEL: STATUS_LABEL, ik: ik, API: API, Data: Data, Q: Q, T: T, Sesi: Sesi, UI: UI, Gambar: Gambar,
     unduhData: unduhData, unduhCsv: unduhCsv, bacaCsv: bacaCsv, Grafik: Grafik, Router: Router, Halaman: Halaman, HST: HST, Muat: Muat, hashData: hashData, ApiError: ApiError };
 })(window);

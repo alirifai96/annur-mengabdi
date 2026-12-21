@@ -286,15 +286,6 @@
       siap: function (m) { $('[data-simpan]', m.el).onclick = function () { var f = $('#fL', m.el); if (!f.reportValidity()) return; var d = formData(f); if (l.id) d.id = l.id; simpanForm(m, 'adm.lokasi.simpan', d, 'Lokasi disimpan.', function () { Sesi.muatBoot().then(function () { App().pasangShell(Router.saatIni, A.Halaman[Router.saatIni]); }).catch(function () { }); }); }; } });
   }
 
-  /* ---------- Status publikasi (dipakai Bank Dokumentasi) ---------- */
-  A.formStatusPub = function (ids, setelah, x) {
-    UI.modal({ judul: ids.length > 1 ? 'Ubah status ' + ids.length + ' foto' : 'Status publikasi', html: '<div class="tumpuk"><div class="pilihan-kartu">' + ['Baru Diunggah', 'Layak Publikasi', 'Tidak untuk Publikasi', 'Sudah Dipublikasikan'].map(function (s) {
-      return '<label><input type="radio" name="sp" value="' + s + '"' + (x && x.status_pub === s ? ' checked' : '') + '><span class="lencana ' + A.PUB_CLS[s] + '">' + s + '</span></label>'; }).join('') + '</div>' +
-      '<div class="isian"><label>Catatan pemeriksaan</label><textarea class="masukan" id="cp" maxlength="300" placeholder="Contoh: wajah anak terlihat jelas, perlu izin orang tua">' + esc(x ? x.catatan_pub || '' : '') + '</textarea></div></div>',
-      kaki: '<button class="btn garis" data-tutup>Batal</button><button class="btn" data-simpan>Simpan</button>',
-      siap: function (m) { $('[data-simpan]', m.el).onclick = function () { var s = $('input[name=sp]:checked', m.el); if (!s) return UI.toast('Pilih status.', 'peringatan'); A.$$('.latar').forEach(function (l) { if (l !== m.el) l.remove(); }); simpanForm(m, 'dok.status', { ids: ids, status_pub: s.value, catatan: $('#cp', m.el).value }, 'Status publikasi diperbarui.', setelah); }; } });
-  };
-
   /* ================= Program & pengaturan ================= */
   Router.daftar('a/program', { peran: AD, judul: 'Program & Pengaturan', kerangka: 'kartu',
     muat: function () { return [['adm.program', {}], ['adm.pengaturan', {}]]; },
