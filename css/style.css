@@ -388,3 +388,19 @@ select.chip.on { background-color: var(--p-l); color: var(--p-d); border-color: 
 .alasan-cepat { display: flex; flex-wrap: wrap; gap: 6px; }
 .nav-bawah a .titik { left: 58%; }
 @media (max-width: 400px) { .nav-bawah a { font-size: 10px; } }
+/* Pantau foto: nama, kelas, penugasan & foto dalam satu kartu */
+.pantau-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.pantau-kartu { background: #fff; border-radius: var(--r); box-shadow: var(--bayang); overflow: hidden; display: grid; grid-template-rows: auto 1fr auto; }
+.pantau-kartu .foto { border-radius: 0; aspect-ratio: 4/3; position: relative; cursor: zoom-in; }
+.pantau-kartu .foto .lencana { position: absolute; top: 8px; left: 8px; z-index: 2; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.pantau-kartu .tanpa-foto { aspect-ratio: 4/3; display: grid; place-items: center; align-content: center; gap: 6px; background: repeating-linear-gradient(45deg, #F8FAFC, #F8FAFC 10px, #F1F5F9 10px, #F1F5F9 20px); color: var(--redup, #64748B); text-align: center; font-size: 13px; padding: 10px; }
+.pantau-kartu .tanpa-foto svg { width: 30px; height: 30px; opacity: .6; }
+.pantau-kartu .isi-p { padding: 12px 14px; display: grid; gap: 7px; align-content: start; min-width: 0; }
+.pantau-kartu .nama-p { font-weight: 700; font-size: 15.5px; color: inherit; text-decoration: none; line-height: 1.25; }
+.pantau-kartu .info-p { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 2px 8px; font-size: 13px; align-items: start; }
+.pantau-kartu .info-p svg { width: 16px; height: 16px; margin-top: 2px; color: var(--teal, #0F766E); }
+.pantau-kartu .info-p small { display: block; color: var(--redup, #64748B); font-size: 11.5px; line-height: 1.2; }
+.pantau-kartu .aksi-p { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; }
+.pantau-kartu .aksi-p.satu { grid-template-columns: 1fr; }
+.lencana.l-kelas { background: #E6F4F1; color: #0F766E; font-weight: 600; }
+.segmen button svg { width: 16px; height: 16px; margin-right: 6px; vertical-align: -3px; }

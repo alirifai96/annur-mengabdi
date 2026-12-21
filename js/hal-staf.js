@@ -71,27 +71,80 @@
       });
     } });
 
-  /* ================= Data santri ================= */
+  /* ================= Data santri: Pantau Foto (satu layar) + Daftar ================= */
+  function kartuPantau(s, tgl) {
+    var dk = s.dok, st = s.status;
+    var foto = dk ? '<div class="foto" data-pantau="' + s.id + '"><img data-dok="' + dk.id + '" alt="Foto dokumentasi ' + esc(s.nama) + '">' + A.lencanaStatus(st) + '<div class="lab"><b>' + esc(dk.waktu) + ' WIB</b>' + (dk.keterangan ? esc(dk.keterangan) : '') + '</div></div>'
+      : '<div class="tanpa-foto">' + ik(st === 'Izin' ? 'info' : 'kamera') + '<b>' + esc(st === 'Belum Mengirim' ? (tgl === (Sesi.boot || {}).hariIni ? 'Belum mengirim foto' : 'Tidak ada foto') : (A.STATUS_LABEL[st] || st)) + '</b>' + (s.alasan ? '<small>' + esc(s.alasan) + '</small>' : '') + '</div>';
+    var aksi = '';
+    if (dk && dk.verif === 'Menunggu') aksi = '<div class="aksi-p"><button class="btn garis-merah kecil" data-p-tolak="' + s.id + '">' + ik('silang') + 'Tolak</button><button class="btn hijau kecil" data-p-terima="' + s.id + '">' + ik('cek') + 'Terima</button></div>';
+    else if (!dk && s.no_hp && st === 'Belum Mengirim') aksi = '<div class="aksi-p satu"><a class="btn garis kecil" style="color:#16A34A" target="_blank" rel="noopener" href="' + A.waLink(s.no_hp) + '">' + ik('wa') + 'Ingatkan via WhatsApp</a></div>';
+    return '<div class="pantau-kartu" data-kartu="' + s.id + '">' + foto +
+      '<div class="isi-p"><a class="nama-p" href="#/' + pre() + 'santri-detail?id=' + s.id + '">' + esc(s.nama) + '</a>' +
+      '<div><span class="lencana l-kelas">' + ik('orang2') + esc(s.kelompok || '-') + '</span></div>' +
+      '<div class="info-p">' + ik('lokasi') + '<div><small>Penugasan</small>' + (s.tpa ? '<b>' + esc(s.tpa) + '</b><br>' + esc(s.desa) : '<span class="redup">Lokasi belum diisi</span>') + '</div>' +
+      (s.pengelola ? ik('orang') + '<div><small>Pengelola</small>' + esc(s.pengelola) + '</div>' : '') + '</div>' +
+      (dk && dk.verif === 'Ditolak' ? '<div class="kecil" style="color:#BE123C">Ditolak: ' + esc(dk.alasan_tolak) + '</div>' : '') + '</div>' + aksi + '</div>';
+  }
   function halSantri(peran, id) {
-    Router.daftar(id, { peran: peran, judul: peran === AD ? 'Santri' : 'Data Santri', kerangka: 'tabel',
-      muat: function () { return [['staf.santri', par({})]]; },
+    Router.daftar(id, { peran: peran, judul: peran === AD ? 'Santri' : 'Data Santri', kerangka: 'galeri',
+      muat: function () { return [['staf.pantau', par({ tanggal: (Sesi.boot || {}).hariIni })], ['staf.santri', par({})]]; },
       render: function (ctx) {
-        var hs = A.HST[id] = A.HST[id] || { q: '', f: 'semua' };
+        var hs = A.HST[id] = A.HST[id] || { q: '', f: 'semua', tampil: 'foto', st: '', tgl: (Sesi.boot || {}).hariIni };
+        var prog = (Sesi.boot || {}).program || {};
+        var atas = function (sub) {
+          return (peran === PB ? judulPonsel('Santri', App().pilihKelHtml('pil-prog')) : '') + judulHal('Data Santri', sub, peran === AD ? '<div class="baris">' + W.App.pilihKelHtml('pil-prog', true) + '</div>' : '') +
+            '<div class="baris antara bungkus"><div class="segmen"><button data-tampil="foto" class="' + (hs.tampil === 'foto' ? 'on' : '') + '">' + ik('galeri') + 'Pantau Foto</button><button data-tampil="daftar" class="' + (hs.tampil === 'daftar' ? 'on' : '') + '">' + ik('orang2') + 'Daftar</button></div>' +
+            (hs.tampil === 'foto' ? '<div class="baris"><button class="btn ikon" data-geser="-1" aria-label="Hari sebelumnya">' + ik('kiri') + '</button><input type="date" class="masukan" id="tgl" value="' + esc(hs.tgl) + '" min="' + esc(prog.tgl_mulai || '') + '" max="' + esc((Sesi.boot || {}).hariIni || '') + '" style="width:auto" aria-label="Tanggal"><button class="btn ikon" data-geser="1" aria-label="Hari berikutnya"' + (hs.tgl >= (Sesi.boot || {}).hariIni ? ' disabled' : '') + '>' + ik('kanan') + '</button></div>' : '') + '</div>' +
+            '<div class="cari">' + ik('cari') + '<input class="masukan" id="q" placeholder="Cari nama, kelas, desa, atau TPA/TPQ…" value="' + esc(hs.q) + '"></div>';
+        };
+        var umum = function () {
+          ctx.on('click', '[data-tampil]', function (e, t) { hs.tampil = t.dataset.tampil; ctx.segar(); });
+          ctx.on('click', '[data-geser]', function (e, t) { var n = A.geserTgl(hs.tgl, +t.dataset.geser); if (n > (Sesi.boot || {}).hariIni) return; hs.tgl = n; ctx.segar(); });
+          var ti = $('#tgl', ctx.el); if (ti) ti.onchange = function () { if (ti.value) { hs.tgl = ti.value; ctx.segar(); } };
+        };
+        if (hs.tampil === 'foto') {
+          return Q('staf.pantau', par({ tanggal: hs.tgl }), { ttl: hs.tgl === (Sesi.boot || {}).hariIni ? 0 : null }).then(function (d) {
+            if (ctx.basi()) return;
+            var hit = d.hitung;
+            function saring() { var q = hs.q.toLowerCase(); return d.baris.filter(function (s) { return (!q || (s.nama + ' ' + s.kelompok + ' ' + s.tpa + ' ' + s.desa).toLowerCase().indexOf(q) >= 0) && (!hs.st || s.status === hs.st); }); }
+            function grid() { var l = saring(); return l.length ? '<div class="pantau-grid">' + l.map(function (s) { return kartuPantau(s, d.tanggal); }).join('') + '</div>' : '<div class="kartu">' + UI.kosong('cari', 'Tidak ada santri', 'Ubah kata kunci atau filter.') + '</div>'; }
+            ctx.el.innerHTML = atas(esc(A.hariTgl(d.tanggal)) + ' · ' + hit.semua + ' santri · ' + (hit.Hadir || 0) + ' hadir') +
+              '<div class="chips"><button class="chip ' + (!hs.st ? 'on' : '') + '" data-st="">Semua · ' + hit.semua + '</button>' + ['Hadir', 'Menunggu', 'Ditolak', 'Belum Mengirim', 'Izin', 'Tidak Hadir'].filter(function (k) { return hit[k] || k === 'Hadir' || k === 'Belum Mengirim'; }).map(function (k) { return '<button class="chip ' + (hs.st === k ? 'on' : '') + '" data-st="' + k + '">' + (A.STATUS_LABEL[k] || k) + ' · ' + (hit[k] || 0) + '</button>'; }).join('') + '</div>' +
+              '<div id="gr">' + grid() + '</div>';
+            umum();
+            var gantiGrid = function () { $('#gr', ctx.el).innerHTML = grid(); A.Gambar.pasang(ctx.el); };
+            var q = $('#q', ctx.el); q.oninput = A.debounce(function () { hs.q = q.value; gantiGrid(); }, 120);
+            ctx.on('click', '[data-st]', function (e, t) { hs.st = t.dataset.st; A.$$('[data-st]', ctx.el).forEach(function (c) { c.classList.toggle('on', c === t); }); gantiGrid(); });
+            var cari = function (sid) { return d.baris.filter(function (x) { return x.id === sid; })[0]; };
+            var bentuk = function (s) { return { id: s.dok.id, santri: s.nama, kelompok: s.kelompok, tanggal: d.tanggal, waktu: s.dok.waktu, keterangan: s.dok.keterangan, verif: s.dok.verif, alasan_tolak: s.dok.alasan_tolak }; };
+            ctx.on('click', '[data-pantau]', function (e, t) {
+              var s = cari(t.dataset.pantau), x = bentuk(s);
+              if (x.verif === 'Menunggu') return A.verifSatu(x);
+              A.lihatFoto({ id: x.id, judul: s.nama + ' · ' + s.kelompok, sub: A.hariTgl(d.tanggal) + ' · ' + x.waktu + ' WIB' + (s.tpa ? ' · ' + s.tpa + ', ' + s.desa : ''), ket: x.keterangan }, adm() ? A.aksiHapusFoto(x.id, s.nama + ' · ' + A.hariTgl(d.tanggal)) : null);
+            });
+            ctx.on('click', '[data-p-terima]', function (e, b) {
+              var s = cari(b.dataset.pTerima); UI.sibuk(b, true, '');
+              A.verifKirim([s.dok.id], 'terima').then(function () { UI.toast('Diterima: ' + s.nama); Router.muatUlang(); }).catch(function (er) { UI.sibuk(b, false); UI.galat(er); });
+            });
+            ctx.on('click', '[data-p-tolak]', function (e, b) { var s = cari(b.dataset.pTolak); A.formTolak([s.dok.id], s.nama + ' · ' + A.hariTgl(d.tanggal)); });
+          });
+        }
         return Q('staf.santri', par({})).then(function (d) {
           if (ctx.basi()) return;
           function daftar() {
-            var q = hs.q.toLowerCase(), list = d.santri.filter(function (s) { return (!q || (s.nama + s.tpa + s.desa).toLowerCase().indexOf(q) >= 0) && (hs.f === 'semua' || (hs.f === 'lengkap') === s.profilLengkap); });
+            var q = hs.q.toLowerCase(), list = d.santri.filter(function (s) { return (!q || (s.nama + ' ' + s.kelompok + ' ' + s.tpa + ' ' + s.desa).toLowerCase().indexOf(q) >= 0) && (hs.f === 'semua' || (hs.f === 'lengkap') === s.profilLengkap); });
             return list.length ? list.map(function (s) {
               var p = d.hariBerjalan ? Math.round(s.hadir / d.hariBerjalan * 100) : 0;
-              return '<a class="item klik" href="#/' + pre() + 'santri-detail?id=' + s.id + '" style="color:inherit"><div class="avatar">' + esc(A.inisial(s.nama)) + '</div><div class="isi"><b>' + esc(s.nama) + '</b><small>' + esc(s.tpa ? s.tpa + ' · ' + s.desa : 'Lokasi belum diisi') + (s.no_hp ? ' · ' + esc(s.no_hp) : '') + '</small></div>' +
+              return '<a class="item klik" href="#/' + pre() + 'santri-detail?id=' + s.id + '" style="color:inherit"><div class="avatar">' + esc(A.inisial(s.nama)) + '</div><div class="isi"><b>' + esc(s.nama) + '</b><small>' + esc(s.kelompok) + ' · ' + esc(s.tpa ? s.tpa + ', ' + s.desa : 'Lokasi belum diisi') + (s.no_hp ? ' · ' + esc(s.no_hp) : '') + '</small></div>' +
                 (s.profilLengkap ? '' : '<span class="lencana l-emas sembunyi-hp">Profil belum lengkap</span>') + '<div class="baris kecil redup"><div class="mini-cincin" style="--v:' + p + '"><span>' + p + '%</span></div><span class="sembunyi-hp angka">' + s.hadir + '/' + d.hariBerjalan + '</span></div>' + ik('kanan', 'chevron') + '</a>';
             }).join('') : UI.kosong('cari', 'Tidak ada santri', 'Ubah kata kunci atau filter.');
           }
           var lengkap = d.santri.filter(function (s) { return s.profilLengkap; }).length;
-          ctx.el.innerHTML = (peran === PB ? judulPonsel('Santri', App().pilihKelHtml('pil-prog')) : '') + judulHal('Data Santri', d.santri.length + ' santri · ' + lengkap + ' profil lengkap', '') +
-            '<div class="cari">' + ik('cari') + '<input class="masukan" id="q" placeholder="Cari nama, desa, atau TPA/TPQ…" value="' + esc(hs.q) + '"></div>' +
+          ctx.el.innerHTML = atas(d.santri.length + ' santri · ' + lengkap + ' profil lengkap') +
             '<div class="chips">' + [['semua', 'Semua'], ['lengkap', 'Profil Lengkap'], ['belum', 'Belum Lengkap']].map(function (c) { return '<button class="chip ' + (hs.f === c[0] ? 'on' : '') + '" data-f="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
             '<div class="kartu" style="padding:6px 12px"><div class="daftar" id="ls">' + daftar() + '</div></div>';
+          umum();
           var q = $('#q', ctx.el); q.oninput = A.debounce(function () { hs.q = q.value; $('#ls', ctx.el).innerHTML = daftar(); }, 120);
           ctx.on('click', '[data-f]', function (e, t) { hs.f = t.dataset.f; A.$$('[data-f]', ctx.el).forEach(function (c) { c.classList.toggle('on', c === t); }); $('#ls', ctx.el).innerHTML = daftar(); });
         });
