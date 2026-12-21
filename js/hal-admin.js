@@ -250,7 +250,7 @@
             return '<tr' + (l.mirip.length ? ' style="box-shadow:inset 3px 0 0 var(--emas)"' : '') + '><td>' + esc(l.desa) + '</td><td><b>' + esc(l.nama_tpa) + '</b>' + (l.mirip.length ? '<div class="kecil" style="color:var(--emas-d)">Mirip dengan: ' + esc(l.mirip.map(function (x) { return x.nama_tpa + ' – ' + x.desa; }).join(', ')) + '</div>' : '') + '</td>' +
               '<td class="sembunyi-hp">' + esc(l.pengelola || '-') + (l.hp_pengelola ? '<div class="kecil redup">' + esc(l.hp_pengelola) + '</div>' : '') + '</td><td><button class="btn kecil hantu" data-santri="' + l.id + '">' + l.santri.length + ' santri</button></td>' +
               '<td><span class="lencana ' + { diajukan: 'l-emas', disetujui: 'l-hadir', nonaktif: 'l-belum' }[l.status] + '">' + esc(l.status) + '</span></td><td class="aksi">' + (l.status === 'diajukan' ? '<button class="btn kecil" data-setujui="' + l.id + '">Setujui</button>' : '') +
-              (l.status !== 'nonaktif' ? '<button class="btn ikon" data-gabung="' + l.id + '" title="Gabungkan" aria-label="Gabungkan">' + ik('gabung') + '</button>' : '') + '<button class="btn ikon" data-edit="' + l.id + '" aria-label="Ubah">' + ik('pena') + '</button></td></tr>'; }).join('')
+              (l.status !== 'nonaktif' ? '<button class="btn ikon" data-gabung="' + l.id + '" title="Gabungkan" aria-label="Gabungkan">' + ik('gabung') + '</button>' : '') + '<button class="btn ikon" data-edit="' + l.id + '" aria-label="Ubah">' + ik('pena') + '</button><button class="btn ikon" style="color:#DC2626" data-hapus-lok="' + l.id + '" title="Hapus" aria-label="Hapus lokasi">' + ik('sampah') + '</button></td></tr>'; }).join('')
             : '<tr><td colspan="6">' + UI.kosong('lokasi', 'Tidak ada lokasi') + '</td></tr>') + '</tbody></table></div>';
         }
         ctx.el.innerHTML = A.judulHal('Lokasi Pengabdian', semua.filter(function (l) { return l.status !== 'nonaktif'; }).length + ' lokasi aktif', '<button class="btn" id="tambahL">' + ik('tambah') + 'Tambah Lokasi</button>') +
@@ -263,6 +263,11 @@
         ctx.on('click', '[data-edit]', function (e, t) { formLok(cari(t.dataset.edit)); });
         ctx.on('click', '[data-setujui]', function (e, b) { var l = cari(b.dataset.setujui); UI.sibuk(b, true, ''); T('adm.lokasi.simpan', Object.assign({}, l, { status: 'disetujui' })).then(function () { UI.toast('Lokasi disetujui.'); Router.muatUlang(); }).catch(function (er) { UI.sibuk(b, false); UI.galat(er); }); });
         ctx.on('click', '[data-santri]', function (e, t) { var l = cari(t.dataset.santri); UI.modal({ judul: l.nama_tpa + ' · ' + l.desa, html: l.santri.length ? '<div class="daftar">' + l.santri.map(function (s) { return '<a class="item klik" href="#/a/santri-detail?id=' + s.id + '" data-tutup style="color:inherit"><div class="avatar kecil">' + esc(A.inisial(s.nama)) + '</div><div class="isi"><b>' + esc(s.nama) + '</b><small>' + esc(s.kelompok) + '</small></div></a>'; }).join('') + '</div>' : UI.kosong('santri', 'Belum ada santri di lokasi ini') }); });
+        ctx.on('click', '[data-hapus-lok]', function (e, t) {
+          var l = cari(t.dataset.hapusLok);
+          A.konfirmasiHapus({ judul: 'Hapus lokasi ini?', pesan: '<b>' + esc(l.nama_tpa + ' – ' + l.desa) + '</b> akan dihapus permanen.' + (l.santri.length ? ' Lokasi <b>' + l.santri.length + ' santri</b> akan dikosongkan dan mereka perlu memilih lokasi lagi.' : '') + ' Bila lokasi ini sebenarnya sama dengan lokasi lain, gunakan <b>Gabungkan</b> agar data santri dipindahkan, bukan dikosongkan.', ya: 'Hapus lokasi' })
+            .then(function (r) { if (!r) return; T('adm.lokasi.hapus', { id: l.id }).then(function (h) { UI.toast('Lokasi dihapus' + (h.santri ? ' · ' + h.santri + ' santri dikosongkan lokasinya' : '') + '.'); Router.muatUlang(); }).catch(UI.galat); });
+        });
         ctx.on('click', '[data-gabung]', function (e, t) {
           var l = cari(t.dataset.gabung), lain = semua.filter(function (x) { return x.id !== l.id && x.status !== 'nonaktif'; });
           UI.modal({ judul: 'Gabungkan lokasi ganda', html: '<div class="tumpuk"><div class="isian"><label>Lokasi yang dipertahankan</label><select class="masukan" id="gT">' + lain.map(function (x) { return '<option value="' + x.id + '"' + (l.mirip.some(function (m) { return m.id === x.id; }) ? ' selected' : '') + '>' + esc(x.nama_tpa + ' – ' + x.desa) + '</option>'; }).join('') + '</select></div>' +
@@ -363,4 +368,78 @@
         $('#eks', ctx.el).onclick = function () { A.unduhCsv('log-aktivitas', ['Waktu', 'Pengguna', 'Peran', 'Aksi', 'Target', 'Detail'], d.baris.map(function (l) { return [l.waktu, l.nama, l.peran, l.aksi, l.target, l.detail]; })); };
       });
     } });
+})(window);
+
+/* ===== Hapus isian (khusus Admin) ===== */
+(function (W) {
+  'use strict';
+  var A = W.AN, esc = A.esc, ik = A.ik, $ = A.$, T = A.T, UI = A.UI, Router = A.Router;
+  A.konfirmasiHapus = function (o) {
+    return new Promise(function (ok) {
+      UI.modal({ judul: o.judul, html: '<div class="tumpuk"><div class="catatan merah">' + ik('awas') + '<div>' + o.pesan + '</div></div>' +
+        (o.cek ? '<label class="baris" style="cursor:pointer;align-items:flex-start"><input type="checkbox" id="cekH"' + (o.cek.nilai ? ' checked' : '') + ' style="width:18px;height:18px;margin-top:2px;accent-color:#DC2626;flex:none"><span>' + o.cek.label + '</span></label>' : '') + '</div>',
+        kaki: '<button class="btn garis" data-tutup>Batal</button><button class="btn bahaya" data-ya>' + ik('sampah') + esc(o.ya || 'Hapus') + '</button>',
+        siap: function (m) { $('[data-ya]', m.el).onclick = function () { var c = $('#cekH', m.el); m.tutup({ ya: true, cek: c ? c.checked : false }); }; },
+        saatTutup: function (v) { ok(v && v.ya ? v : null); } });
+    });
+  };
+  function selesai(pesan, tutupDulu) { UI.toast(pesan); if (tutupDulu) tutupDulu(); A.Data.setelahTulis(); Router.muatUlang(); }
+
+  /* Hapus satu / beberapa foto dokumentasi */
+  A.hapusFoto = function (ids, label, tutupDulu) {
+    return A.konfirmasiHapus({ judul: ids.length > 1 ? 'Hapus ' + ids.length + ' foto?' : 'Hapus foto ini?',
+      pesan: (label ? '<b>' + esc(label) + '</b><br>' : '') + 'Foto akan dihapus dari aplikasi dan dipindahkan ke <b>Sampah Google Drive</b> (masih bisa dipulihkan dari Drive selama 30 hari).',
+      cek: { label: 'Hapus juga <b>kehadiran</b> yang tercatat dari foto ini (status menjadi "Belum Mengirim")', nilai: true }, ya: 'Hapus foto' })
+      .then(function (r) {
+        if (!r) return;
+        return T('adm.dok.hapus', { ids: ids, hapus_absen: r.cek }).then(function (h) {
+          ids.forEach(function (id) { A.Gambar.lupakan(id); });
+          selesai(h.foto + ' foto dihapus' + (h.absen ? ' · ' + h.absen + ' kehadiran dihapus' : '') + '.', tutupDulu);
+        }).catch(UI.galat);
+      });
+  };
+  A.aksiHapusFoto = function (id, label) {
+    return { aksi: '<button class="btn kecil bahaya" data-hapus-foto>' + ik('sampah') + 'Hapus</button>',
+      siap: function (m) { $('[data-hapus-foto]', m.el).onclick = function () { m.tutup(); A.hapusFoto([id], label); }; } };
+  };
+
+  /* Hapus catatan absensi pada satu tanggal */
+  A.hapusAbsen = function (x, tutupDulu) {
+    return A.konfirmasiHapus({ judul: 'Hapus catatan absensi?',
+      pesan: '<b>' + esc(x.nama) + '</b> · ' + esc(A.hariTgl(x.tanggal)) + '<br>Status <b>' + esc(x.status || '-') + '</b> akan dihapus sehingga tanggal ini kembali menjadi "Belum Mengirim".',
+      cek: x.adaFoto ? { label: 'Hapus juga <b>foto dokumentasi</b> tanggal ini (dipindahkan ke Sampah Drive)', nilai: true } : null, ya: 'Hapus absensi' })
+      .then(function (r) {
+        if (!r) return;
+        return T('adm.absen.hapus', { santri_id: x.santri_id, tanggal: x.tanggal, hapus_foto: !!r.cek }).then(function (h) {
+          selesai('Absensi dihapus' + (h.foto ? ' beserta ' + h.foto + ' foto' : '') + '.', tutupDulu);
+        }).catch(UI.galat);
+      });
+  };
+
+  /* Kosongkan isian profil santri */
+  A.kosongkanSantri = function (s, bidang) {
+    var lok = bidang === 'lokasi';
+    return A.konfirmasiHapus({ judul: lok ? 'Kosongkan lokasi pengabdian?' : 'Kosongkan nomor HP?',
+      pesan: '<b>' + esc(s.nama) + '</b><br>' + (lok ? 'Lokasi TPA/TPQ santri akan dikosongkan. Santri bisa memilih lokasinya lagi dari menu Profil.'
+        : 'Nomor HP dan <b>PIN santri akan dihapus</b>. Saat masuk berikutnya santri diminta mengisi nomor HP lagi, lalu PIN baru terbentuk dari 4 angka terakhirnya.'), ya: 'Kosongkan' })
+      .then(function (r) {
+        if (!r) return;
+        return T('adm.santri.kosongkan', { santri_id: s.id, bidang: [bidang] }).then(function () { selesai(lok ? 'Lokasi santri dikosongkan.' : 'Nomor HP & PIN santri dikosongkan.'); }).catch(UI.galat);
+      });
+  };
+
+  /* Jendela satu hari (detail santri, admin): lihat foto, ubah status, hapus */
+  A.hariAdmin = function (h, s) {
+    var x = { santri_id: s.id, nama: s.nama, tanggal: h.tanggal, status: h.status, adaFoto: !!h.dok };
+    var m = UI.modal({ judul: A.hariTgl(h.tanggal), html: '<div class="tumpuk"><div class="baris antara"><b>' + esc(s.nama) + '</b>' + A.lencanaStatus(h.status) + '</div>' +
+      (h.dok ? '<div class="foto" style="aspect-ratio:4/3" data-buka><img data-dok="' + h.dok.id + '" alt=""><div class="lab"><b>Ketuk untuk melihat foto asli</b>Dikirim ' + esc(h.dok.waktu) + ' WIB</div></div>' + (h.dok.keterangan ? '<p style="margin:0">' + esc(h.dok.keterangan) + '</p>' : '')
+        : (h.alasan ? '<div class="catatan">' + ik('info') + '<div>Alasan: ' + esc(h.alasan) + '</div></div>' : '<p class="redup" style="margin:0">Tidak ada dokumentasi pada tanggal ini.</p>')) + '</div>',
+      kaki: '<button class="btn garis" data-ubah>' + ik('pena') + 'Ubah status</button>' + (h.dok ? '<button class="btn garis" style="color:#DC2626;border-color:#DC2626" data-hf>' + ik('galeri') + 'Hapus foto</button>' : '') +
+        (h.status !== 'Belum Mengirim' || h.dok ? '<button class="btn bahaya" data-ha>' + ik('sampah') + 'Hapus absensi</button>' : '') });
+    A.Gambar.pasang(m.el);
+    var b = $('[data-buka]', m.el); if (b) b.onclick = function () { A.lihatFoto({ id: h.dok.id, judul: s.nama, sub: A.hariTgl(h.tanggal) + ' · ' + h.dok.waktu + ' WIB', ket: h.dok.keterangan }); };
+    $('[data-ubah]', m.el).onclick = function () { m.tutup(); A.formKoreksi(x); };
+    var hf = $('[data-hf]', m.el); if (hf) hf.onclick = function () { m.tutup(); A.hapusFoto([h.dok.id], s.nama + ' · ' + A.hariTgl(h.tanggal)); };
+    var ha = $('[data-ha]', m.el); if (ha) ha.onclick = function () { m.tutup(); A.hapusAbsen(x); };
+  };
 })(window);
