@@ -371,3 +371,20 @@ select.chip.on { background-color: var(--p-l); color: var(--p-d); border-color: 
 .hero-logo img { width: min(100%, 460px); height: auto; display: block; margin: 0 auto; }
 .logo img { width: 60px; height: 60px; object-fit: contain; }
 .sisi .merek img { padding: 2px; }
+
+/* Verifikasi foto */
+.l-tolak { background: #FFF1F2; color: #BE123C; border: 1px dashed #FDA4AF; }
+.kalender .hr.M { background: var(--emas-l); color: var(--emas-d); } .kalender .hr.T { background: #FFF1F2; color: #BE123C; outline: 1.5px dashed #FDA4AF; outline-offset: -2px; }
+.sel.M { background: var(--emas-l); color: var(--emas-d); } .sel.T { background: #FFF1F2; color: #BE123C; }
+.kartu-status.menunggu { background: linear-gradient(160deg, #FFFBEB, var(--emas-l)); } .kartu-status.ditolak { background: linear-gradient(160deg, #FFF7F7, #FFE4E6); }
+.verif-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.verif-kartu { background: #fff; border-radius: var(--r); box-shadow: var(--bayang); overflow: hidden; display: grid; transition: opacity .25s, transform .25s; }
+.verif-kartu.pergi { opacity: 0; transform: scale(.96); }
+.verif-kartu .foto { border-radius: 0; aspect-ratio: 4/3; }
+.verif-kartu .isi-v { padding: 12px 14px; display: grid; gap: 6px; }
+.verif-kartu .aksi-v { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 14px 14px; }
+.btn.hijau { background: #16A34A; } .btn.hijau:hover { background: #15803D; }
+.btn.garis-merah { background: #fff; color: #DC2626; border-color: #DC2626; } .btn.garis-merah:hover { background: #FEF2F2; }
+.alasan-cepat { display: flex; flex-wrap: wrap; gap: 6px; }
+.nav-bawah a .titik { left: 58%; }
+@media (max-width: 400px) { .nav-bawah a { font-size: 10px; } }

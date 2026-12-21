@@ -19,8 +19,9 @@
   function geserTgl(t, n) { var d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function hashData(d) { var s = JSON.stringify(d), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; }
   function waLink(hp) { var n = String(hp || '').replace(/\D/g, ''); if (n.indexOf('0') === 0) n = '62' + n.slice(1); return 'https://wa.me/' + n; }
-  var STATUS_CLS = { 'Hadir': 'l-hadir', 'Belum Mengirim': 'l-belum', 'Izin': 'l-izin', 'Tidak Hadir': 'l-alpa' };
-  function lencanaStatus(s) { return s ? '<span class="lencana ' + (STATUS_CLS[s] || '') + '">' + esc(s) + '</span>' : ''; }
+  var STATUS_CLS = { 'Hadir': 'l-hadir', 'Belum Mengirim': 'l-belum', 'Izin': 'l-izin', 'Tidak Hadir': 'l-alpa', 'Menunggu': 'l-emas', 'Ditolak': 'l-tolak' };
+  var STATUS_LABEL = { 'Menunggu': 'Menunggu Verifikasi', 'Ditolak': 'Foto Ditolak' };
+  function lencanaStatus(s) { return s ? '<span class="lencana ' + (STATUS_CLS[s] || '') + '">' + esc(STATUS_LABEL[s] || s) + '</span>' : ''; }
   var PUB_CLS = { 'Baru Diunggah': 'l-belum', 'Layak Publikasi': 'l-hadir', 'Tidak untuk Publikasi': 'l-alpa', 'Sudah Dipublikasikan': 'l-emas' };
 
   /* ---------------- Ikon (garis, gaya Lucide) ---------------- */
@@ -407,6 +408,6 @@
 
   /* ---------------- Ekspor ke global ---------------- */
   W.AN = { CFG: CFG, esc: esc, $: $, $$: $$, debounce: debounce, jeda: jeda, tgl: tgl, hariTgl: hariTgl, inisial: inisial, geserTgl: geserTgl, waLink: waLink,
-    lencanaStatus: lencanaStatus, PUB_CLS: PUB_CLS, STATUS_CLS: STATUS_CLS, ik: ik, API: API, Data: Data, Q: Q, T: T, Sesi: Sesi, UI: UI, Gambar: Gambar,
+    lencanaStatus: lencanaStatus, PUB_CLS: PUB_CLS, STATUS_CLS: STATUS_CLS, STATUS_LABEL: STATUS_LABEL, ik: ik, API: API, Data: Data, Q: Q, T: T, Sesi: Sesi, UI: UI, Gambar: Gambar,
     unduhData: unduhData, unduhCsv: unduhCsv, bacaCsv: bacaCsv, Grafik: Grafik, Router: Router, Halaman: Halaman, HST: HST, Muat: Muat, hashData: hashData, ApiError: ApiError };
 })(window);

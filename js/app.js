@@ -5,9 +5,9 @@
 
   var MENU = {
     santri: [['s/beranda', 'rumah', 'Beranda'], ['s/kirim', 'kamera', 'Kirim', 'tengah'], ['s/kehadiran', 'kalender', 'Kehadiran'], ['s/profil', 'orang', 'Profil']],
-    pembimbing: [['p/beranda', 'rumah', 'Beranda'], ['p/santri', 'orang2', 'Santri'], ['p/absensi', 'kalender', 'Absensi'], ['p/dokumentasi', 'galeri', 'Dokumentasi'], ['p/laporan', 'laporan', 'Laporan']],
+    pembimbing: [['p/beranda', 'rumah', 'Beranda'], ['p/verifikasi', 'cekBul', 'Verifikasi', 'verif'], ['p/santri', 'orang2', 'Santri'], ['p/absensi', 'kalender', 'Absensi'], ['p/dokumentasi', 'galeri', 'Galeri'], ['p/laporan', 'laporan', 'Laporan']],
     admin: [['a/dashboard', 'grafik', 'Dashboard'], ['a/santri', 'santri', 'Santri'], ['a/kelompok', 'lapis', 'Kelompok & Penugasan'], ['a/akun', 'perisai', 'Pembimbing & Admin'], ['a/lokasi', 'lokasi', 'Lokasi', 'lokasi'],
-      ['a/absensi', 'kalender', 'Monitoring Absensi'], ['a/dokumentasi', 'galeri', 'Bank Dokumentasi'], ['a/laporan', 'laporan', 'Laporan & Ekspor'], ['a/program', 'atur', 'Program & Pengaturan'], ['a/log', 'daftar', 'Log Aktivitas']]
+      ['a/absensi', 'kalender', 'Monitoring Absensi'], ['a/verifikasi', 'cekBul', 'Verifikasi Foto', 'verif'], ['a/dokumentasi', 'galeri', 'Bank Dokumentasi'], ['a/laporan', 'laporan', 'Laporan & Ekspor'], ['a/program', 'atur', 'Program & Pengaturan'], ['a/log', 'daftar', 'Log Aktivitas']]
   };
   var AWAL = { santri: '#/s/beranda', pembimbing: '#/p/beranda', admin: '#/a/dashboard' };
   var shellAktif = '';
@@ -72,17 +72,17 @@
       A.$$('.nav-bawah a, .sisi nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('href') === '#/' + (def.menu || id)); });
       this.isiPilihKel();
       document.title = (def.judul ? def.judul + ' · ' : '') + 'AN-NUR MENGABDI';
-      var lokB = Sesi.boot && Sesi.boot.badge ? Sesi.boot.badge.lokasiDiajukan : 0;
-      A.$$('[data-badge="lokasi"]').forEach(function (b) { b.textContent = lokB || ''; b.hidden = !lokB; });
+      var bd = (Sesi.boot && Sesi.boot.badge) || {}, nilai = { lokasi: bd.lokasiDiajukan || 0, verif: bd.verif || 0 };
+      A.$$('[data-badge]').forEach(function (b) { var n = nilai[b.dataset.badge] || 0; b.textContent = n > 99 ? '99+' : n || ''; b.hidden = !n; });
     },
     navBawah: function (peran) {
       return '<nav class="nav-bawah" aria-label="Menu utama">' + MENU[peran].map(function (m) {
-        return '<a href="#/' + m[0] + '" class="' + (m[3] === 'tengah' ? 'tengah' : '') + '">' + (m[3] === 'tengah' ? '<span class="bul">' + ik(m[1]) + '</span>' : ik(m[1])) + '<span>' + m[2] + '</span></a>';
+        return '<a href="#/' + m[0] + '" class="' + (m[3] === 'tengah' ? 'tengah' : '') + '">' + (m[3] === 'tengah' ? '<span class="bul">' + ik(m[1]) + '</span>' : ik(m[1])) + '<span>' + m[2] + '</span>' + (m[3] && m[3] !== 'tengah' ? '<span class="titik" data-badge="' + m[3] + '" hidden></span>' : '') + '</a>';
       }).join('') + '</nav>';
     },
     sisi: function (peran) {
       return '<aside class="sisi"><div class="merek"><img src="./img/logo.png" alt=""><div><b>AN-NUR MENGABDI</b><small>' + (peran === 'admin' ? 'Admin Utama' : 'Pembimbing') + '</small></div></div><nav>' +
-        MENU[peran].map(function (m) { return '<a href="#/' + m[0] + '">' + ik(m[1]) + '<span>' + m[2] + '</span>' + (m[3] === 'lokasi' ? '<span class="titik" data-badge="lokasi" hidden></span>' : '') + '</a>'; }).join('') +
+        MENU[peran].map(function (m) { return '<a href="#/' + m[0] + '">' + ik(m[1]) + '<span>' + m[2] + '</span>' + (m[3] ? '<span class="titik" data-badge="' + m[3] + '" hidden></span>' : '') + '</a>'; }).join('') +
         '</nav><div class="bawah"><a href="#/keluar">' + ik('keluar') + '<span>Keluar</span></a></div></aside>';
     },
     pilihProgHtml: function () {

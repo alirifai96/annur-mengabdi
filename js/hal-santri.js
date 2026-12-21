@@ -35,17 +35,29 @@
         if (ctx.basi()) return;
         var st = d.statistik, hi = d.hariIni, hadir = hi.status === 'Hadir', kirim = d.kirim || {};
         Sesi.me.butuhProfil = !d.me.punyaHp;
-        var kartuStatus = '<div class="kartu kartu-status ' + (hadir ? 'hadir' : '') + '"><div class="baris antara"><div><small class="redup">Status hari ini · ' + esc(A.hariTgl(hi.tanggal)) + '</small></div>' + A.lencanaStatus(hi.status) + '</div>' +
-          (hadir ? '<div class="baris"><div class="bul hijau" style="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none">' + ik('cek') + '</div><div><b>Alhamdulillah, dokumentasi terkirim</b><div class="kecil redup">Pukul ' + esc(hi.dok ? hi.dok.waktu : '') + ' WIB · kehadiran tercatat</div></div></div>' +
-            '<div class="grid2"><button class="btn garis" data-lihat="' + (hi.dok ? hi.dok.id : '') + '">' + ik('mata') + 'Lihat foto</button>' + (kirim.boleh ? '<a class="btn hantu" href="#/s/kirim">' + ik('kamera') + 'Ganti foto</a>' : '') + '</div>'
-            : '<div class="baris redup kecil">' + ik('jam') + (kirim.boleh ? 'Batas kirim ' + esc(kirim.batas) + ' WIB' : esc(kirim.alasan || '')) + '</div>' +
-              '<a class="btn besar penuh' + (kirim.boleh ? '' : ' garis') + '" href="#/s/kirim"' + (kirim.boleh ? '' : ' aria-disabled="true"') + '>' + ik('kamera') + 'Kirim Dokumentasi</a>') + '</div>';
+        var menunggu = hi.status === 'Menunggu', ditolakHi = hi.status === 'Ditolak', lihatBtn = '<button class="btn garis" data-lihat="' + (hi.dok ? hi.dok.id : '') + '">' + ik('mata') + 'Lihat foto</button>';
+        var kartuStatus;
+        if (hadir) kartuStatus = '<div class="kartu kartu-status hadir"><div class="baris antara"><small class="redup">Status hari ini · ' + esc(A.hariTgl(hi.tanggal)) + '</small>' + A.lencanaStatus(hi.status) + '</div>' +
+          '<div class="baris"><div class="bul hijau" style="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none">' + ik('cek') + '</div><div><b>Alhamdulillah, foto diterima</b><div class="kecil redup">Dikirim ' + esc(hi.dok ? hi.dok.waktu : '') + ' WIB · kehadiran tercatat</div></div></div>' +
+          '<div class="grid2">' + lihatBtn + (kirim.boleh ? '<a class="btn hantu" href="#/s/kirim">' + ik('kamera') + 'Ganti foto</a>' : '') + '</div></div>';
+        else if (menunggu) kartuStatus = '<div class="kartu kartu-status menunggu"><div class="baris antara"><small class="redup">Status hari ini · ' + esc(A.hariTgl(hi.tanggal)) + '</small>' + A.lencanaStatus(hi.status) + '</div>' +
+          '<div class="baris"><div class="bul emas" style="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff">' + ik('jam') + '</div><div><b>Foto terkirim, menunggu verifikasi</b><div class="kecil redup">Dikirim ' + esc(hi.dok ? hi.dok.waktu : '') + ' WIB. Kehadiran tercatat setelah pembimbing menerima foto Anda.</div></div></div>' +
+          '<div class="grid2">' + lihatBtn + (kirim.boleh ? '<a class="btn hantu" href="#/s/kirim">' + ik('kamera') + 'Ganti foto</a>' : '') + '</div></div>';
+        else if (ditolakHi) kartuStatus = '<div class="kartu kartu-status ditolak"><div class="baris antara"><small class="redup">Status hari ini · ' + esc(A.hariTgl(hi.tanggal)) + '</small>' + A.lencanaStatus(hi.status) + '</div>' +
+          '<div class="baris" style="align-items:flex-start"><div class="bul merah" style="width:48px;height:48px;border-radius:50%;display:grid;place-items:center;flex:none;background:#fff">' + ik('silang') + '</div><div><b>Foto ditolak pembimbing</b><div class="kecil" style="color:#BE123C">Alasan: ' + esc((hi.dok && hi.dok.alasan_tolak) || '-') + '</div><div class="kecil redup">Silakan kirim foto baru agar kehadiran tercatat.</div></div></div>' +
+          '<a class="btn besar penuh bahaya" href="#/s/kirim">' + ik('kamera') + 'Kirim Ulang Foto</a></div>';
+        else kartuStatus = '<div class="kartu kartu-status"><div class="baris antara"><small class="redup">Status hari ini · ' + esc(A.hariTgl(hi.tanggal)) + '</small>' + A.lencanaStatus(hi.status) + '</div>' +
+          '<div class="baris redup kecil">' + ik('jam') + (kirim.boleh ? 'Batas kirim ' + esc(kirim.batas) + ' WIB' : esc(kirim.alasan || '')) + '</div>' +
+          '<a class="btn besar penuh' + (kirim.boleh ? '' : ' garis') + '" href="#/s/kirim"' + (kirim.boleh ? '' : ' aria-disabled="true"') + '>' + ik('kamera') + 'Kirim Dokumentasi</a></div>';
+        var lain = (d.ditolak || []).filter(function (x) { return x.tanggal !== hi.tanggal; });
+        var bannerTolak = lain.length ? '<div class="kartu tumpuk" style="border:1.5px dashed #FDA4AF"><div class="baris">' + ik('awas') + '<b style="color:#BE123C">' + lain.length + ' foto ditolak, perlu dikirim ulang</b></div><div class="daftar">' +
+          lain.map(function (x) { return '<a class="item klik" href="#/s/kirim?tanggal=' + x.tanggal + '" style="color:inherit"><div class="isi"><b>' + esc(A.hariTgl(x.tanggal)) + '</b><small style="color:#BE123C">' + esc(x.alasan_tolak) + '</small></div><span class="btn kecil bahaya">Kirim ulang</span></a>'; }).join('') + '</div></div>' : '';
         var peringatan = !d.lokasi ? '<a class="catatan emas" href="#/s/profil">' + ik('awas') + '<div style="flex:1"><b>Profil belum lengkap</b> — isi lokasi pengabdian Anda.</div>' + ik('kanan') + '</a>' : '';
         var pb = d.pembimbing.length ? d.pembimbing.join(', ') : 'Belum ditetapkan';
         ctx.el.innerHTML = kepala(d.me.nama, 'Assalamu\'alaikum,', '<div class="baris"><span class="pil-kel">' + esc(d.kelompok ? d.kelompok.nama : '') + '</span><a class="btn ikon" href="#/keluar" aria-label="Keluar">' + ik('keluar') + '</a></div>') +
-          '<div class="tumpuk naik">' + kartuStatus + peringatan +
+          '<div class="tumpuk naik">' + kartuStatus + bannerTolak + peringatan +
           '<div class="grid2"><div class="stat"><span>Hari hadir</span><b class="angka">' + st.hadir + '<small class="redup" style="font-size:14px;font-weight:600"> / ' + st.total + '</small></b><div class="progres" style="margin-top:6px"><i style="width:' + (st.total ? Math.round(st.hadir / st.total * 100) : 0) + '%"></i></div></div>' +
-          '<div class="stat"><span>Foto terkirim</span><b class="angka">' + st.foto + '</b><span>' + (st.izin ? st.izin + ' izin · ' : '') + (st.belum ? st.belum + ' hari belum kirim' : 'Tidak ada yang terlewat') + '</span></div></div>' +
+          '<div class="stat"><span>Foto terkirim</span><b class="angka">' + st.foto + '</b><span>' + (st.menunggu ? st.menunggu + ' menunggu verifikasi · ' : '') + (st.izin ? st.izin + ' izin · ' : '') + (st.belum ? st.belum + ' hari belum kirim' : 'Tidak ada yang terlewat') + '</span></div></div>' +
           '<div class="kartu"><div class="daftar"><div class="item">' + ik('orang2') + '<div class="isi"><small>Pembimbing</small><b>' + esc(pb) + '</b></div></div>' +
           '<a class="item klik" href="#/s/profil" style="color:inherit">' + ik('lokasi') + '<div class="isi"><small>Lokasi pengabdian</small><b>' + esc(d.lokasi ? d.lokasi.nama_tpa + ', ' + d.lokasi.desa : 'Belum diisi') + '</b></div>' + ik('kanan', 'chevron') + '</a></div></div>' +
           '<div class="kartu"><div class="kartu-h"><h3>Dokumentasi terakhir</h3><a href="#/s/kehadiran" class="kecil tebal">Lihat semua</a></div>' +
@@ -53,7 +65,7 @@
             : UI.kosong('galeri', 'Belum ada dokumentasi', 'Foto yang Anda kirim akan muncul di sini.')) + '</div></div>';
         ctx.on('click', '[data-lihat]', function (e, t) {
           var x = (d.terakhir.concat(hi.dok ? [hi.dok] : [])).filter(function (z) { return z.id === t.dataset.lihat; })[0]; if (!x) return;
-          A.lihatFoto({ id: x.id, judul: A.hariTgl(x.tanggal), sub: 'Dikirim ' + x.waktu + ' WIB', ket: x.keterangan });
+          A.lihatFoto({ id: x.id, judul: A.hariTgl(x.tanggal), sub: 'Dikirim ' + x.waktu + ' WIB' + (x.verif === 'Menunggu' ? ' · menunggu verifikasi' : x.verif === 'Ditolak' ? ' · ditolak: ' + (x.alasan_tolak || '') : ''), ket: x.keterangan });
         });
         ctx.on('click', 'a[aria-disabled]', function (e) { e.preventDefault(); UI.toast(kirim.alasan || 'Pengiriman sedang ditutup.', 'info'); });
       });
@@ -87,14 +99,19 @@
   Router.daftar('s/kirim', { peran: SANTRI, judul: 'Kirim Dokumentasi', menu: 's/kirim',
     muat: function () { return [['santri.home', {}]]; },
     render: function (ctx) {
-      var st = { foto: null, tahap: 'pilih' }, d = null, maksKb = (Sesi.boot && Sesi.boot.setelan && Sesi.boot.setelan.maksKb) || 1500;
+      var st = { foto: null, tahap: 'pilih' }, d = null, tglUlang = ctx.q.tanggal || '', maksKb = (Sesi.boot && Sesi.boot.setelan && Sesi.boot.setelan.maksKb) || 1500;
       function atas() { return '<div class="bilah-atas" style="margin:0 -16px"><a class="btn ikon" href="#/s/beranda" aria-label="Kembali">' + ik('kiri') + '</a><h2>Kirim Dokumentasi</h2></div>'; }
       function gambar() {
-        var k = d.kirim || {}, tg = '<div class="baris"><span class="lencana l-teal">' + ik('kalender') + esc(A.hariTgl(d.hariIni.tanggal)) + ' · waktu server</span></div>', isi = '';
+        var k = d.kirim || {}, isi = '', tolakLalu = null;
+        if (tglUlang && tglUlang !== d.hariIni.tanggal) {
+          tolakLalu = (d.ditolak || []).filter(function (x) { return x.tanggal === tglUlang; })[0];
+          k = tolakLalu ? { boleh: true, ulang: true, alasanTolak: tolakLalu.alasan_tolak } : { boleh: false, alasan: 'Foto tanggal ' + A.tgl(tglUlang) + ' tidak perlu dikirim ulang.' };
+        }
+        var tg = '<div class="baris"><span class="lencana l-teal">' + ik('kalender') + esc(A.hariTgl(tolakLalu ? tglUlang : d.hariIni.tanggal)) + (tolakLalu ? ' · kirim ulang' : ' · waktu server') + '</span></div>';
         if (st.tahap === 'kirim') {
           isi = '<div class="kartu unggah-stat"><div class="bul teal">' + ik('unggah') + '</div><h3 id="statJudul">Mengunggah…</h3><div class="bar-unggah"><i id="bar"></i></div><p class="redup kecil" id="statPesan" style="margin:0">Jangan tutup aplikasi sampai selesai.</p></div>';
         } else if (st.tahap === 'sukses') {
-          isi = '<div class="kartu unggah-stat"><div class="bul hijau">' + ik('cek') + '</div><h2>Dokumentasi terkirim</h2><p style="margin:0">Kehadiran Anda hari ini <b>tercatat</b>.</p><span class="lencana l-hadir">' + ik('jam') + 'Pukul ' + esc(st.hasil.waktu || '') + ' WIB</span>' +
+          isi = '<div class="kartu unggah-stat"><div class="bul ' + (st.hasil.menunggu ? 'emas' : 'hijau') + '">' + ik(st.hasil.menunggu ? 'jam' : 'cek') + '</div><h2>Dokumentasi terkirim</h2><p style="margin:0">' + (st.hasil.menunggu ? 'Foto <b>menunggu verifikasi</b> pembimbing. Kehadiran tercatat setelah foto diterima.' : 'Kehadiran Anda ' + (st.hasil.tanggal && st.hasil.tanggal !== d.hariIni.tanggal ? 'tanggal ' + esc(A.tgl(st.hasil.tanggal)) : 'hari ini') + ' <b>tercatat</b>.') + '</p><span class="lencana l-hadir">' + ik('jam') + 'Pukul ' + esc(st.hasil.waktu || '') + ' WIB</span>' +
             '<a class="btn besar penuh" href="#/s/beranda">' + ik('rumah') + 'Ke Beranda</a></div>';
         } else if (st.tahap === 'gagal') {
           isi = '<div class="kartu unggah-stat"><div class="bul merah">' + ik('silang') + '</div><h3>Gagal mengunggah</h3><p class="redup" style="margin:0">' + esc(st.galat) + '</p><div class="catatan merah" style="text-align:left">' + ik('info') + '<div>Kehadiran <b>belum</b> tercatat. Foto Anda masih tersimpan di layar ini.</div></div>' +
@@ -102,7 +119,7 @@
         } else if (!k.boleh) {
           isi = tg + '<div class="kartu unggah-stat"><div class="bul ' + (k.tutup ? 'emas' : 'teal') + '">' + ik(k.tutup ? 'jam' : 'info') + '</div><h3>' + (k.tutup ? 'Pengiriman ditutup' : 'Belum bisa mengirim') + '</h3><p class="redup" style="margin:0">' + esc(k.alasan) + '</p><a class="btn garis" href="#/s/beranda">Kembali ke Beranda</a></div>';
         } else {
-          isi = tg + (k.ganti ? '<div class="catatan">' + ik('info') + '<div>Anda sudah mengirim hari ini. Mengirim ulang akan <b>mengganti foto sebelumnya</b>; kehadiran tetap satu.</div></div>' : '') +
+          isi = tg + (k.ulang ? '<div class="catatan merah">' + ik('awas') + '<div><b>Foto sebelumnya ditolak pembimbing.</b><br>Alasan: ' + esc(k.alasanTolak || '-') + '<br>Kirim foto baru yang sesuai.</div></div>' : k.ganti ? '<div class="catatan">' + ik('info') + '<div>Anda sudah mengirim hari ini. Mengirim ulang akan <b>mengganti foto sebelumnya</b>; kehadiran tetap satu.</div></div>' : '') +
             (st.foto ? '<div class="pratinjau"><img src="' + st.foto.foto + '" alt="Pratinjau foto"><button class="btn putih kecil ganti" id="gantiFoto">' + ik('segar') + 'Ganti</button></div><div class="kecil redup tengah">Ukuran setelah dikompres: ' + st.foto.kb + ' KB</div>'
               : '<div class="tile2"><label class="tile">' + ik('kamera') + 'Ambil Foto<input type="file" accept="image/*" capture="environment" hidden data-file></label><label class="tile">' + ik('galeri') + 'Pilih dari Galeri<input type="file" accept="image/*" hidden data-file></label></div>' +
                 (st.memproses ? '<div class="tengah redup"><span class="putar" style="display:inline-block;width:18px;height:18px;border:2px solid var(--p);border-right-color:transparent;border-radius:50%;animation:putar .7s linear infinite;vertical-align:middle"></span> Menyiapkan foto…</div>' : '')) +
@@ -121,7 +138,7 @@
       function kirim() {
         st.tahap = 'kirim'; gambar();
         var bar = $('#bar', ctx.el), p = 5, t = setInterval(function () { p = Math.min(92, p + (92 - p) * 0.08); if (bar) bar.style.width = p + '%'; }, 250);
-        T('dok.upload', { foto: st.foto.foto, thumb: st.foto.thumb, keterangan: st.ket || '', upload_id: st.uploadId }, { ulangAman: true, batasMs: 90000,
+        T('dok.upload', { foto: st.foto.foto, thumb: st.foto.thumb, keterangan: st.ket || '', upload_id: st.uploadId, tanggal: tglUlang && tglUlang !== d.hariIni.tanggal ? tglUlang : undefined }, { ulangAman: true, batasMs: 90000,
           onUlang: function (n) { var j = $('#statJudul', ctx.el), m = $('#statPesan', ctx.el); if (j) j.textContent = 'Server sibuk, mencoba lagi (' + n + '/3)…'; if (m) m.textContent = 'Tetap di layar ini. Unggahan tidak akan tercatat dua kali.'; } })
           .then(function (h) {
             clearInterval(t); if (bar) bar.style.width = '100%';
@@ -142,7 +159,7 @@
     } });
 
   /* ---------- Kehadiran ---------- */
-  var KODE = { 'Hadir': 'H', 'Izin': 'I', 'Tidak Hadir': 'A', 'Belum Mengirim': 'B' };
+  var KODE = { 'Hadir': 'H', 'Izin': 'I', 'Tidak Hadir': 'A', 'Belum Mengirim': 'B', 'Menunggu': 'M', 'Ditolak': 'T' };
   A.kalenderHtml = function (hari, hiIni) {
     var perBulan = {};
     hari.forEach(function (h) { (perBulan[h.tanggal.slice(0, 7)] = perBulan[h.tanggal.slice(0, 7)] || []).push(h); });
@@ -157,10 +174,12 @@
         sel += '<button class="hr ' + cls + (t === hiIni ? ' ini' : '') + '"' + (h && !h.akanDatang ? ' data-hari="' + t + '"' : ' disabled') + ' aria-label="' + t + (h ? ' ' + h.status : '') + '">' + d + '</button>';
       }
       return '<div class="tumpuk" style="gap:8px"><b>' + A.tgl(bl + '-01', true).replace(/^1 /, '') + '</b><div class="kalender">' + ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map(function (n) { return '<span class="nh">' + n + '</span>'; }).join('') + sel + '</div></div>';
-    }).join('') + '<div class="legenda"><span><i style="background:var(--hadir-bg)"></i>Hadir</span><span><i style="background:var(--izin-bg)"></i>Izin</span><span><i style="background:var(--alpa-bg)"></i>Tidak Hadir</span><span><i style="background:var(--belum-bg)"></i>Belum Mengirim</span></div>';
+    }).join('') + '<div class="legenda"><span><i style="background:var(--hadir-bg)"></i>Hadir</span><span><i style="background:var(--emas-l)"></i>Menunggu verifikasi</span><span><i style="background:#FFE4E6"></i>Foto ditolak</span><span><i style="background:var(--izin-bg)"></i>Izin</span><span><i style="background:var(--alpa-bg)"></i>Tidak Hadir</span><span><i style="background:var(--belum-bg)"></i>Belum Mengirim</span></div>';
   };
   A.detailHari = function (h, nama) {
     var m = UI.modal({ judul: A.hariTgl(h.tanggal), html: '<div class="tumpuk"><div class="baris antara">' + (nama ? '<b>' + esc(nama) + '</b>' : '<span></span>') + A.lencanaStatus(h.status) + '</div>' +
+      (h.status === 'Ditolak' && h.dok ? '<div class="catatan merah">' + ik('awas') + '<div><b>Foto ditolak.</b> Alasan: ' + esc(h.dok.alasan_tolak || h.alasan || '-') + '</div></div>' + (Sesi.peran() === 'santri' ? '<a class="btn bahaya penuh" data-tutup href="#/s/kirim?tanggal=' + h.tanggal + '">' + ik('kamera') + 'Kirim Ulang Foto</a>' : '') : '') +
+      (h.status === 'Menunggu' ? '<div class="catatan emas">' + ik('jam') + '<div>Foto menunggu verifikasi pembimbing.</div></div>' : '') +
       (h.dok ? '<div class="foto" style="aspect-ratio:4/3" data-buka><img data-dok="' + h.dok.id + '" alt=""><div class="lab"><b>Ketuk untuk melihat foto asli</b>Dikirim ' + esc(h.dok.waktu) + ' WIB</div></div>' + (h.dok.keterangan ? '<p style="margin:0">' + esc(h.dok.keterangan) + '</p>' : '<p class="redup" style="margin:0">Tanpa keterangan.</p>')
         : '<div class="catatan ' + (h.status === 'Izin' ? '' : 'emas') + '">' + ik('info') + '<div>' + (h.alasan ? 'Alasan: ' + esc(h.alasan) : 'Tidak ada dokumentasi pada tanggal ini.') + '</div></div>') + '</div>' });
     A.Gambar.pasang(m.el);
@@ -173,11 +192,11 @@
       var hs = A.HST['s/kehadiran'] = A.HST['s/kehadiran'] || { tampil: 'kalender' };
       return Q('santri.riwayat', {}).then(function (d) {
         if (ctx.basi()) return;
-        var c = { Hadir: 0, Izin: 0, 'Tidak Hadir': 0, 'Belum Mengirim': 0 };
+        var c = { Hadir: 0, Menunggu: 0, Ditolak: 0, Izin: 0, 'Tidak Hadir': 0, 'Belum Mengirim': 0 };
         d.hari.forEach(function (h) { if (!h.akanDatang) c[h.status] = (c[h.status] || 0) + 1; });
         var lewat = d.hari.filter(function (h) { return !h.akanDatang; }).reverse();
         ctx.el.innerHTML = '<div class="bilah-atas" style="margin:0 -16px"><h2>Kehadiran</h2>' + (d.program ? '<span class="lencana l-teal">' + esc(d.program.nama) + '</span>' : '') + '</div>' +
-          '<div class="chips">' + Object.keys(c).map(function (k) { return '<span class="lencana ' + A.STATUS_CLS[k] + '" style="padding:6px 12px;font-size:13px">' + k + ' · <b>' + c[k] + '</b></span>'; }).join('') + '</div>' +
+          '<div class="chips">' + Object.keys(c).filter(function (k) { return c[k] || ['Hadir', 'Belum Mengirim'].indexOf(k) >= 0; }).map(function (k) { return '<span class="lencana ' + A.STATUS_CLS[k] + '" style="padding:6px 12px;font-size:13px">' + (A.STATUS_LABEL[k] || k) + ' · <b>' + c[k] + '</b></span>'; }).join('') + '</div>' +
           '<div><div class="segmen"><button data-tampil="kalender" class="' + (hs.tampil === 'kalender' ? 'on' : '') + '">Kalender</button><button data-tampil="daftar" class="' + (hs.tampil === 'daftar' ? 'on' : '') + '">Daftar</button></div></div>' +
           (hs.tampil === 'kalender' ? '<div class="kartu tumpuk lega">' + (d.hari.length ? A.kalenderHtml(d.hari, d.hariIni) : UI.kosong('kalender', 'Belum ada program')) + '</div>'
             : '<div class="kartu" style="padding:6px 12px"><div class="daftar">' + (lewat.length ? lewat.map(function (h) {

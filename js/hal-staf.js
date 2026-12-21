@@ -57,11 +57,12 @@
         var hari = d.harian.map(function (h) { return { l: A.tgl(h.tanggal), s: A.tgl(h.tanggal, 'tanpaTahun').split(' ')[0], v: h.persen }; });
         ctx.el.innerHTML = kepalaPb() + '<div class="tumpuk naik">' +
           '<div class="judul-hal judul-lebar" style="padding-top:0"><div><h2>' + esc(App().namaKelompok(App().kelompok())) + '</h2><p>' + esc(A.hariTgl(d.tanggal)) + '</p></div></div>' +
+          (d.menunggu ? '<a class="kartu baris antara" href="#/p/verifikasi" style="background:var(--emas-l);color:var(--emas-d)"><div class="baris"><div class="bul emas" style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;flex:none">' + ik('cekBul') + '</div><div><b style="font-size:16px">' + d.menunggu + ' foto menunggu verifikasi</b><div class="kecil">Periksa agar kehadiran santri tercatat</div></div></div><span class="btn emas kecil">Periksa ' + ik('kanan') + '</span></a>' : '') +
           '<div class="grid4"><div class="stat"><div class="ik">' + ik('orang2') + '</div><b class="angka">' + d.jumlah + '</b><span>Jumlah santri</span></div><div class="stat"><div class="ik">' + ik('cekBul') + '</div><b class="angka">' + d.sudah + '</b><span>Sudah kirim hari ini</span></div>' +
           '<div class="stat merah"><div class="ik">' + ik('jam') + '</div><b class="angka">' + d.belum + '</b><span>Belum kirim</span></div><div class="stat emas"><div class="ik">' + ik('grafik') + '</div><b class="angka">' + d.persen + '%</b><span>Persentase hari ini</span></div></div>' +
           '<div class="grid2 hp-satu" style="align-items:start">' +
           '<div class="kartu"><div class="kartu-h"><h3>Belum Mengirim Hari Ini</h3><span class="lencana l-alpa">' + d.belum + '</span></div>' + (d.belumList.length ? '<div class="daftar">' + d.belumList.map(function (s) {
-            return '<div class="item"><div class="avatar kecil">' + esc(A.inisial(s.nama)) + '</div><a class="isi" href="#/' + pre() + 'santri-detail?id=' + s.id + '" style="color:inherit"><b>' + esc(s.nama) + '</b><small>' + esc(s.tpa || 'Lokasi belum diisi') + '</small></a>' +
+            return '<div class="item"><div class="avatar kecil">' + esc(A.inisial(s.nama)) + '</div><a class="isi" href="#/' + pre() + 'santri-detail?id=' + s.id + '" style="color:inherit"><b>' + esc(s.nama) + '</b><small>' + (s.ditolak ? '<span style="color:#BE123C">Foto ditolak, menunggu kirim ulang</span>' : esc(s.tpa || 'Lokasi belum diisi')) + '</small></a>' +
               (s.no_hp ? '<a class="btn ikon" style="color:#16A34A" href="' + A.waLink(s.no_hp) + '" target="_blank" rel="noopener" aria-label="WhatsApp ' + esc(s.nama) + '">' + ik('wa') + '</a>' : '') + '</div>'; }).join('') + '</div>' : UI.kosong('cekBul', 'Semua sudah mengirim', 'Alhamdulillah, tidak ada yang tertinggal hari ini.')) + '</div>' +
           '<div class="kartu"><div class="kartu-h"><h3>Persentase Kehadiran Harian</h3><span class="kecil redup">target 80%</span></div>' + (hari.length ? A.Grafik.batang(hari, { target: 80, label: 'Persentase kehadiran harian' }) : UI.kosong('grafik', 'Program belum berjalan')) + '</div></div>' +
           '<div class="kartu"><div class="kartu-h"><h3>Dokumentasi Terbaru</h3><a class="kecil tebal" href="#/p/dokumentasi">Lihat semua</a></div>' + (d.terbaru.length ? '<div class="galeri">' + d.terbaru.map(function (x) {
@@ -106,7 +107,7 @@
         if (!sid) { Router.ke('#/' + menu, true); return; }
         return Q('santri.detail', { santri_id: sid }).then(function (d) {
           if (ctx.basi()) return;
-          var s = d.santri, l = s.lokasi || {}, lewat = d.hari.filter(function (h) { return !h.akanDatang; }), c = { Hadir: 0, Izin: 0, 'Tidak Hadir': 0, 'Belum Mengirim': 0 };
+          var s = d.santri, l = s.lokasi || {}, lewat = d.hari.filter(function (h) { return !h.akanDatang; }), c = { Hadir: 0, Izin: 0, 'Tidak Hadir': 0, 'Belum Mengirim': 0, Menunggu: 0, Ditolak: 0 };
           lewat.forEach(function (h) { c[h.status]++; });
           var dok = d.hari.filter(function (h) { return h.dok; }).reverse();
           ctx.el.innerHTML = '<div class="judul-hal"><div class="baris"><a class="btn ikon" href="#/' + menu + '" aria-label="Kembali">' + ik('kiri') + '</a><div class="avatar">' + esc(A.inisial(s.nama)) + '</div><div><h2>' + esc(s.nama) + '</h2><p>' + esc(s.kelompok) + '</p></div></div>' +
@@ -115,7 +116,7 @@
             '<div class="grid2 hp-satu"><div class="kartu"><div class="daftar"><div class="item">' + ik('hp') + '<div class="isi"><small>Nomor HP/WhatsApp</small><b>' + esc(s.no_hp || 'Belum diisi') + '</b></div>' + (s.no_hp ? '<a class="btn ikon" style="color:#16A34A" target="_blank" rel="noopener" href="' + A.waLink(s.no_hp) + '">' + ik('wa') + '</a>' : '') + (adm() && s.no_hp ? '<button class="btn kecil hantu" style="color:#DC2626" data-kosong="hp">' + ik('sampah') + 'Kosongkan</button>' : '') + '</div>' +
             '<div class="item">' + ik('lokasi') + '<div class="isi"><small>Lokasi pengabdian</small><b>' + esc(l.nama_tpa ? l.nama_tpa + ', ' + l.desa : 'Belum diisi') + '</b></div>' + (adm() && l.nama_tpa ? '<button class="btn kecil hantu" style="color:#DC2626" data-kosong="lokasi">' + ik('sampah') + 'Kosongkan</button>' : '') + '</div>' +
             '<div class="item">' + ik('orang') + '<div class="isi"><small>Pengelola TPA/TPQ</small><b>' + esc(l.pengelola || '-') + '</b></div>' + (l.hp_pengelola ? '<a class="btn ikon" style="color:#16A34A" target="_blank" rel="noopener" href="' + A.waLink(l.hp_pengelola) + '">' + ik('wa') + '</a>' : '') + '</div></div></div>' +
-            '<div class="grid2">' + Object.keys(c).map(function (k) { return '<div class="stat"><span>' + k + '</span><b class="angka" style="color:var(--' + { Hadir: 'hadir', Izin: 'izin', 'Tidak Hadir': 'alpa', 'Belum Mengirim': 'belum' }[k] + ')">' + c[k] + '</b></div>'; }).join('') + '</div></div>' +
+            '<div class="grid2">' + Object.keys(c).filter(function (k) { return c[k] || ['Hadir', 'Izin', 'Tidak Hadir', 'Belum Mengirim'].indexOf(k) >= 0; }).map(function (k) { return '<div class="stat"><span>' + (A.STATUS_LABEL[k] || k) + '</span><b class="angka" style="color:' + { Hadir: 'var(--hadir)', Izin: 'var(--izin)', 'Tidak Hadir': 'var(--alpa)', 'Belum Mengirim': 'var(--belum)', Menunggu: 'var(--emas-d)', Ditolak: '#BE123C' }[k] + '">' + c[k] + '</b></div>'; }).join('') + '</div></div>' +
             '<div class="tab-garis"><button data-tab="hadir" class="' + (hs.tab === 'hadir' ? 'on' : '') + '">Kehadiran</button><button data-tab="dok" class="' + (hs.tab === 'dok' ? 'on' : '') + '">Dokumentasi (' + dok.length + ')</button></div>' +
             (hs.tab === 'hadir' ? '<div class="kartu tumpuk lega">' + (d.hari.length ? A.kalenderHtml(d.hari, Sesi.boot && Sesi.boot.hariIni) : UI.kosong('kalender', 'Belum ada program')) + '</div>'
               : (dok.length ? '<div class="galeri">' + dok.map(function (h) { return '<div class="foto" data-hari="' + h.tanggal + '"><img data-dok="' + h.dok.id + '" alt=""><div class="lab"><b>' + esc(A.tgl(h.tanggal, 'tanpaTahun')) + '</b>' + esc(h.dok.waktu) + '</div></div>'; }).join('') + '</div>' : '<div class="kartu">' + UI.kosong('galeri', 'Belum ada dokumentasi') + '</div>'));
@@ -123,6 +124,7 @@
           ctx.on('click', '[data-hari]', function (e, t) {
             var h = d.hari.filter(function (x) { return x.tanggal === t.dataset.hari; })[0];
             if (h.dok && hs.tab === 'dok') return A.lihatFoto({ id: h.dok.id, judul: s.nama, sub: A.hariTgl(h.tanggal) + ' · ' + h.dok.waktu + ' WIB', ket: h.dok.keterangan }, adm() ? A.aksiHapusFoto(h.dok.id, s.nama + ' · ' + A.hariTgl(h.tanggal)) : null);
+            if (h.dok && (h.dok.verif === 'Menunggu' || h.dok.verif === 'Ditolak')) return A.verifSatu({ id: h.dok.id, santri: s.nama, kelompok: s.kelompok, tanggal: h.tanggal, waktu: h.dok.waktu, keterangan: h.dok.keterangan, verif: h.dok.verif, alasan_tolak: h.dok.alasan_tolak });
             if (adm()) return A.hariAdmin(h, s);
             A.koreksiAtauDetail(h, s, ctx);
           });
@@ -170,9 +172,9 @@
           if (ctx.basi()) return;
           var isi;
           if (hs.tampil === 'harian') {
-            var c = { Hadir: 0, 'Belum Mengirim': 0, Izin: 0, 'Tidak Hadir': 0 }; d.baris.forEach(function (b) { c[b.status]++; });
+            var c = { Hadir: 0, Menunggu: 0, 'Belum Mengirim': 0, Ditolak: 0, Izin: 0, 'Tidak Hadir': 0 }; d.baris.forEach(function (b) { c[b.status] = (c[b.status] || 0) + 1; });
             var baris = d.baris.filter(function (b) { return !hs.f || b.status === hs.f; });
-            isi = '<div class="chips"><button class="chip ' + (!hs.f ? 'on' : '') + '" data-f="">Semua · ' + d.baris.length + '</button>' + Object.keys(c).map(function (k) { return '<button class="chip ' + (hs.f === k ? 'on' : '') + '" data-f="' + k + '">' + k + ' · ' + c[k] + '</button>'; }).join('') + '</div>' +
+            isi = '<div class="chips"><button class="chip ' + (!hs.f ? 'on' : '') + '" data-f="">Semua · ' + d.baris.length + '</button>' + Object.keys(c).filter(function (k) { return c[k] || ['Hadir', 'Belum Mengirim'].indexOf(k) >= 0; }).map(function (k) { return '<button class="chip ' + (hs.f === k ? 'on' : '') + '" data-f="' + k + '">' + (A.STATUS_LABEL[k] || k) + ' · ' + c[k] + '</button>'; }).join('') + '</div>' +
               (W.innerWidth > 720 ? '<div class="tabel-w"><table class="tabel"><thead><tr><th>Nama</th>' + (adm() ? '<th>Kelompok</th>' : '') + '<th>Status</th><th>Jam kirim</th><th>Sumber / alasan</th><th></th></tr></thead><tbody>' + (baris.length ? baris.map(function (b) {
                 return '<tr><td><b>' + esc(b.nama) + '</b></td>' + (adm() ? '<td class="nw">' + esc(b.kelompok) + '</td>' : '') + '<td>' + A.lencanaStatus(b.status) + '</td><td class="angka">' + esc(b.waktu || '-') + '</td><td class="redup">' + esc(b.sumber === 'manual' ? 'Manual: ' + b.alasan : b.sumber === 'otomatis' ? 'Otomatis (foto)' : '-') + '</td><td class="aksi">' +
                   (b.dok_id ? '<button class="btn ikon" data-foto="' + b.dok_id + '" data-nama="' + esc(b.nama) + '" aria-label="Lihat foto">' + ik('mata') + '</button>' : '') + (bolehKoreksi() && b.status !== 'Hadir' ? '<button class="btn kecil hantu" data-koreksi="' + b.santri_id + '">Ubah</button>' : '') + (adm() && (b.status !== 'Belum Mengirim' || b.dok_id) ? '<button class="btn ikon" style="color:#DC2626" data-hapus-abs="' + b.santri_id + '" title="Hapus absensi" aria-label="Hapus absensi">' + ik('sampah') + '</button>' : '') + '</td></tr>'; }).join('') : '<tr><td colspan="6">' + UI.kosong('kalender', 'Tidak ada data') + '</td></tr>') + '</tbody></table></div>'
@@ -181,9 +183,9 @@
                     (b.dok_id ? '<button class="btn ikon" data-foto="' + b.dok_id + '" data-nama="' + esc(b.nama) + '">' + ik('mata') + '</button>' : bolehKoreksi() ? '<button class="btn ikon" data-koreksi="' + b.santri_id + '" aria-label="Ubah status">' + ik('titik3') + '</button>' : '') + (adm() && (b.status !== 'Belum Mengirim' || b.dok_id) ? '<button class="btn ikon" style="color:#DC2626" data-hapus-abs="' + b.santri_id + '" aria-label="Hapus absensi">' + ik('sampah') + '</button>' : '') + '</div>'; }).join('') : UI.kosong('kalender', 'Tidak ada data')) + '</div></div>');
           } else {
             isi = d.tanggal.length ? '<div class="tabel-w" style="max-height:70vh"><table class="tabel matriks"><thead><tr><th class="nm">Nama</th>' + d.tanggal.map(function (t, i) { return '<th title="' + t + '">' + (i + 1) + '<div style="font-weight:400;text-transform:none;letter-spacing:0">' + t.slice(8) + '/' + t.slice(5, 7) + '</div></th>'; }).join('') + '<th>H</th><th>I</th><th>A</th><th>%</th></tr></thead><tbody>' +
-              d.baris.map(function (b) { return '<tr><td class="nm"><b>' + esc(b.nama) + '</b>' + (adm() ? '<div class="kecil redup">' + esc(b.kelompok) + '</div>' : '') + '</td>' + b.sel.map(function (k, i) { return '<td>' + (k ? '<span class="sel ' + k + '" data-sel="' + b.santri_id + '|' + d.tanggal[i] + '" style="cursor:pointer">' + { H: '✓', I: 'I', A: 'A', B: '–' }[k] + '</span>' : '') + '</td>'; }).join('') +
+              d.baris.map(function (b) { return '<tr><td class="nm"><b>' + esc(b.nama) + '</b>' + (adm() ? '<div class="kecil redup">' + esc(b.kelompok) + '</div>' : '') + '</td>' + b.sel.map(function (k, i) { return '<td>' + (k ? '<span class="sel ' + k + '" data-sel="' + b.santri_id + '|' + d.tanggal[i] + '" style="cursor:pointer">' + { H: '✓', I: 'I', A: 'A', B: '–', M: '?', T: '×' }[k] + '</span>' : '') + '</td>'; }).join('') +
                 '<td class="angka">' + b.hadir + '</td><td class="angka">' + b.izin + '</td><td class="angka">' + b.alpa + '</td><td class="angka tebal" style="color:' + (b.persen >= 80 ? 'var(--hadir)' : b.persen >= 60 ? 'var(--emas-d)' : 'var(--alpa)') + '">' + b.persen + '%</td></tr>'; }).join('') + '</tbody></table></div>' +
-              '<div class="legenda"><span><span class="sel H">✓</span>Hadir</span><span><span class="sel I">I</span>Izin</span><span><span class="sel A">A</span>Tidak Hadir</span><span><span class="sel B">–</span>Belum Mengirim</span></div>' : '<div class="kartu">' + UI.kosong('kalender', 'Program belum berjalan') + '</div>';
+              '<div class="legenda"><span><span class="sel H">✓</span>Hadir</span><span><span class="sel M">?</span>Menunggu verifikasi</span><span><span class="sel T">×</span>Foto ditolak</span><span><span class="sel I">I</span>Izin</span><span><span class="sel A">A</span>Tidak Hadir</span><span><span class="sel B">–</span>Belum Mengirim</span></div>' : '<div class="kartu">' + UI.kosong('kalender', 'Program belum berjalan') + '</div>';
           }
           ctx.el.innerHTML = (peran === PB ? judulPonsel('Absensi', App().pilihKelHtml('pil-prog')) : '') + judulHal(peran === AD ? 'Monitoring Absensi' : 'Absensi Kelompok', hs.tampil === 'harian' ? esc(A.hariTgl(hs.tgl)) : 'Rekap periode program',
             peran === AD ? '<div class="baris">' + W.App.pilihKelHtml('pil-prog', true) + '</div>' : '') +
@@ -193,12 +195,12 @@
           ctx.on('click', '[data-f]', function (e, t) { hs.f = t.dataset.f; ctx.segar(); });
           ctx.on('click', '[data-geser]', function (e, t) { hs.tgl = A.geserTgl(hs.tgl, +t.dataset.geser); ctx.segar(); });
           var ti = $('#tgl', ctx.el); if (ti) ti.onchange = function () { if (ti.value) { hs.tgl = ti.value; ctx.segar(); } };
-          ctx.on('click', '[data-foto]', function (e, t) { A.lihatFoto({ id: t.dataset.foto, judul: t.dataset.nama, sub: A.hariTgl(hs.tgl) }, adm() ? A.aksiHapusFoto(t.dataset.foto, t.dataset.nama + ' · ' + A.hariTgl(hs.tgl)) : null); });
+          ctx.on('click', '[data-foto]', function (e, t) { var b = d.baris.filter(function (x) { return x.dok_id === t.dataset.foto; })[0]; if (b && (b.status === 'Menunggu' || b.status === 'Ditolak')) return A.verifSatu({ id: b.dok_id, santri: b.nama, kelompok: b.kelompok, tanggal: hs.tgl, waktu: b.waktu, verif: b.status, alasan_tolak: b.alasan }); A.lihatFoto({ id: t.dataset.foto, judul: t.dataset.nama, sub: A.hariTgl(hs.tgl) }, adm() ? A.aksiHapusFoto(t.dataset.foto, t.dataset.nama + ' · ' + A.hariTgl(hs.tgl)) : null); });
           ctx.on('click', '[data-hapus-abs]', function (e, t) { var b = d.baris.filter(function (x) { return x.santri_id === t.dataset.hapusAbs; })[0]; A.hapusAbsen({ santri_id: b.santri_id, nama: b.nama, tanggal: hs.tgl, status: b.status, adaFoto: !!b.dok_id }); });
           ctx.on('click', '[data-koreksi]', function (e, t) { var b = d.baris.filter(function (x) { return x.santri_id === t.dataset.koreksi; })[0]; A.formKoreksi({ santri_id: b.santri_id, nama: b.nama, tanggal: hs.tgl, status: b.status }); });
           ctx.on('click', '[data-sel]', function (e, t) {
             var p = t.dataset.sel.split('|'), b = d.baris.filter(function (x) { return x.santri_id === p[0]; })[0], k = t.className.split(' ')[1];
-            if (k === 'H') { hs.tgl = p[1]; hs.tampil = 'harian'; ctx.segar(); return; }
+            if (k === 'H' || k === 'M' || k === 'T') { hs.tgl = p[1]; hs.tampil = 'harian'; hs.f = ''; ctx.segar(); return; }
             if (bolehKoreksi()) A.formKoreksi({ santri_id: b.santri_id, nama: b.nama, tanggal: p[1], status: { I: 'Izin', A: 'Tidak Hadir', B: 'Belum Mengirim' }[k] });
           });
         });
@@ -231,7 +233,7 @@
             (hs.pilih ? '<div class="baris antara kartu tipis" style="padding:10px 14px"><b>' + jmlPilih + ' dipilih</b><div class="baris bungkus"><button class="btn hantu kecil" data-semua>Pilih semua di halaman ini</button>' + (admin ? '<button class="btn garis kecil" data-status-massal ' + (jmlPilih ? '' : 'disabled') + '>Ubah status</button><button class="btn bahaya kecil" data-hapus-massal ' + (jmlPilih ? '' : 'disabled') + '>' + ik('sampah') + 'Hapus</button>' : '') + '<button class="btn kecil" data-unduh-pilih ' + (jmlPilih ? '' : 'disabled') + '>' + ik('unduh') + 'Unduh ZIP</button></div></div>' : '') +
             (d.baris.length ? '<div class="galeri ' + (hs.pilih ? 'pilih-mode' : '') + '">' + d.baris.map(function (x) {
               return '<div class="foto ' + (hs.dipilih[x.id] ? 'dipilih' : '') + '" data-id="' + x.id + '"><img data-dok="' + x.id + '" alt="Foto ' + esc(x.santri) + '"><span class="cek">' + ik('cek') + '</span>' + (admin ? '<span class="pub lencana ' + (A.PUB_CLS[x.status_pub] || '') + '" style="font-size:10px">' + esc(x.status_pub) + '</span>' : '') +
-                '<div class="lab"><b>' + esc(x.santri) + '</b>' + esc(A.tgl(x.tanggal, 'tanpaTahun')) + ' · ' + esc(x.waktu) + (admin ? ' · ' + esc(x.kelompok) : '') + '</div></div>'; }).join('') + '</div>'
+                (x.verif !== 'Diterima' ? '<span class="lencana ' + (x.verif === 'Menunggu' ? 'l-emas' : 'l-tolak') + '" style="position:absolute;bottom:42px;left:6px;font-size:10px">' + (x.verif === 'Menunggu' ? 'Menunggu' : 'Ditolak') + '</span>' : '') + '<div class="lab"><b>' + esc(x.santri) + '</b>' + esc(A.tgl(x.tanggal, 'tanpaTahun')) + ' · ' + esc(x.waktu) + (admin ? ' · ' + esc(x.kelompok) : '') + '</div></div>'; }).join('') + '</div>'
               : '<div class="kartu">' + UI.kosong('galeri', 'Belum ada foto', 'Tidak ada dokumentasi yang cocok dengan filter.') + '</div>') +
             (halaman > 1 ? '<div class="halaman"><span class="redup kecil">Halaman ' + d.halaman + ' dari ' + halaman + '</span><div class="pil"><button data-hal="' + (d.halaman - 1) + '"' + (d.halaman <= 1 ? ' disabled' : '') + '>' + ik('kiri') + '</button><button class="on">' + d.halaman + '</button><button data-hal="' + (d.halaman + 1) + '"' + (d.halaman >= halaman ? ' disabled' : '') + '>' + ik('kanan') + '</button></div></div>' : '') +
             (!hs.pilih && d.total ? '<div class="fab"><button class="btn besar" data-zip>' + ik('paket') + 'Unduh ZIP</button></div>' : '');
@@ -336,4 +338,88 @@
   }
   halLaporan(PB, 'p/laporan');
   halLaporan(AD, 'a/laporan');
+  /* ================= Verifikasi foto ================= */
+  var ALASAN_CEPAT = ['Foto buram / tidak jelas', 'Tidak menunjukkan kegiatan mengajar', 'Bukan foto hari ini / foto lama', 'Foto sama dengan kiriman sebelumnya', 'Lokasi tidak sesuai'];
+  A.verifKirim = function (ids, keputusan, alasan) {
+    return T('dok.verif', { ids: ids, keputusan: keputusan, alasan: alasan || '' }).then(function (r) {
+      Sesi.muatBoot().then(function () { W.App.pasangShell(Router.saatIni, A.Halaman[Router.saatIni]); }).catch(function () { });
+      return r;
+    });
+  };
+  A.formTolak = function (ids, label, setelah) {
+    UI.modal({ judul: ids.length > 1 ? 'Tolak ' + ids.length + ' foto' : 'Tolak foto', html: '<div class="tumpuk">' + (label ? '<div class="kartu-terpilih"><div class="isi"><b>' + esc(label) + '</b></div></div>' : '') +
+      '<div class="isian"><label>Pilih alasan cepat</label><div class="alasan-cepat">' + ALASAN_CEPAT.map(function (a) { return '<button type="button" class="chip" data-al="' + esc(a) + '">' + esc(a) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="isian"><label for="alTolak">Alasan penolakan <span class="wajib">*</span></label><textarea class="masukan" id="alTolak" maxlength="200" placeholder="Jelaskan apa yang perlu diperbaiki santri"></textarea><small class="redup">Alasan ini ditampilkan ke santri, lalu santri diminta mengirim ulang foto baru.</small></div></div>',
+      kaki: '<button class="btn garis" data-tutup>Batal</button><button class="btn bahaya" id="okTolak">' + ik('silang') + 'Tolak foto</button>',
+      siap: function (m) {
+        var ta = $('#alTolak', m.el);
+        A.$$('[data-al]', m.el).forEach(function (b) { b.onclick = function () { ta.value = b.dataset.al; A.$$('[data-al]', m.el).forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+        $('#okTolak', m.el).onclick = function () {
+          var al = ta.value.trim(), b = this; if (!al) { ta.focus(); return UI.toast('Alasan wajib diisi.', 'peringatan'); }
+          UI.sibuk(b, true, 'Menyimpan…');
+          A.verifKirim(ids, 'tolak', al).then(function () { m.tutup(); UI.toast(ids.length > 1 ? ids.length + ' foto ditolak.' : 'Foto ditolak. Santri diminta kirim ulang.', 'info'); if (setelah) setelah(); else Router.muatUlang(); })
+            .catch(function (e) { UI.sibuk(b, false); UI.galat(e); });
+        };
+      } });
+  };
+  /* Satu foto: tampilkan besar + Terima / Tolak */
+  A.verifSatu = function (x, setelah) {
+    return A.lihatFoto({ id: x.id, judul: x.santri + (x.kelompok ? ' · ' + x.kelompok : ''), sub: A.hariTgl(x.tanggal) + (x.waktu ? ' · ' + x.waktu + ' WIB' : '') + (x.verif === 'Ditolak' ? ' · DITOLAK: ' + (x.alasan_tolak || '') : ''), ket: x.keterangan },
+      { aksi: (x.verif !== 'Ditolak' ? '<button class="btn kecil bahaya" data-vt>' + ik('silang') + 'Tolak</button>' : '') + (x.verif !== 'Diterima' ? '<button class="btn kecil hijau" data-vy>' + ik('cek') + 'Terima</button>' : ''),
+        siap: function (mm) {
+          var t = $('[data-vt]', mm.el), y = $('[data-vy]', mm.el);
+          if (t) t.onclick = function () { mm.tutup(); A.formTolak([x.id], x.santri + ' · ' + A.hariTgl(x.tanggal), setelah); };
+          if (y) y.onclick = function () { UI.sibuk(y, true, ''); A.verifKirim([x.id], 'terima').then(function () { mm.tutup(); UI.toast('Foto diterima. Kehadiran tercatat.'); if (setelah) setelah(); else Router.muatUlang(); }).catch(function (e) { UI.sibuk(y, false); UI.galat(e); }); };
+        } });
+  };
+
+  function halVerif(peran, id) {
+    var admin = peran === AD;
+    Router.daftar(id, { peran: peran, judul: admin ? 'Verifikasi Foto' : 'Verifikasi', kerangka: 'galeri',
+      muat: function () { return [['dok.list', par({ status_verif: 'Menunggu', halaman: 1, per: 30 })]]; },
+      render: function (ctx) {
+        var hs = A.HST[id] = A.HST[id] || { tab: 'Menunggu', hal: 1 };
+        return Q('dok.list', par({ status_verif: hs.tab, halaman: hs.hal, per: 30 }), { ttl: 0 }).then(function (d) {   /* antrean selalu dicek ulang di latar */
+          if (ctx.basi()) return;
+          var wajib = !(Sesi.boot && Sesi.boot.setelan && Sesi.boot.setelan.wajibVerif === false), n = Math.max(1, Math.ceil(d.total / d.per));
+          var kartu = function (x) {
+            return '<div class="verif-kartu" data-v="' + x.id + '"><div class="foto" data-buka="' + x.id + '"><img data-dok="' + x.id + '" alt="Foto ' + esc(x.santri) + '"><div class="lab"><b>Ketuk untuk memperbesar</b></div></div>' +
+              '<div class="isi-v"><div class="baris antara"><b>' + esc(x.santri) + '</b><span class="kecil redup nw">' + esc(A.tgl(x.tanggal, 'tanpaTahun')) + ' · ' + esc(x.waktu) + '</span></div>' +
+              '<div class="kecil redup">' + esc(x.kelompok) + (x.tpa ? ' · ' + esc(x.tpa) + ', ' + esc(x.desa) : ' · lokasi belum diisi') + '</div>' +
+              (x.keterangan ? '<div class="kecil">“' + esc(x.keterangan) + '”</div>' : '') +
+              (x.verif === 'Ditolak' ? '<div class="catatan merah" style="padding:8px 10px">' + ik('info') + '<div>Ditolak' + (x.verif_oleh ? ' oleh ' + esc(x.verif_oleh) : '') + ': ' + esc(x.alasan_tolak) + '<br><small>Menunggu santri mengirim ulang.</small></div></div>' : '') +
+              (x.verif === 'Diterima' && x.verif_oleh ? '<div class="kecil" style="color:var(--hadir)">Diterima oleh ' + esc(x.verif_oleh) + '</div>' : '') + '</div>' +
+              '<div class="aksi-v">' + (x.verif !== 'Ditolak' ? '<button class="btn garis-merah" data-tolak="' + x.id + '">' + ik('silang') + 'Tolak</button>' : '<span></span>') +
+              (x.verif !== 'Diterima' ? '<button class="btn hijau" data-terima="' + x.id + '">' + ik('cek') + 'Terima</button>' : '<span></span>') + '</div></div>';
+          };
+          ctx.el.innerHTML = (peran === PB ? judulPonsel('Verifikasi', App().pilihKelHtml('pil-prog')) : '') +
+            judulHal('Verifikasi Foto', 'Foto baru dihitung <b>Hadir</b> setelah diterima. Foto yang ditolak harus dikirim ulang oleh santri.', admin ? '<div class="baris">' + W.App.pilihKelHtml('pil-prog', true) + '</div>' : '') +
+            (!wajib ? '<div class="catatan emas">' + ik('info') + '<div>Verifikasi wajib sedang <b>dinonaktifkan</b> di Pengaturan, sehingga foto baru langsung dihitung hadir.</div></div>' : '') +
+            '<div class="baris antara bungkus"><div class="segmen">' + ['Menunggu', 'Ditolak', 'Diterima'].map(function (t) { return '<button data-tab="' + t + '" class="' + (hs.tab === t ? 'on' : '') + '">' + t + (hs.tab === t ? ' · ' + d.total : '') + '</button>'; }).join('') + '</div>' +
+            (hs.tab === 'Menunggu' && d.baris.length > 1 ? '<button class="btn hijau kecil" id="terimaSemua">' + ik('cek') + 'Terima semua di halaman ini (' + d.baris.length + ')</button>' : '') + '</div>' +
+            (d.baris.length ? '<div class="verif-grid">' + d.baris.map(kartu).join('') + '</div>' : '<div class="kartu">' + UI.kosong('cekBul', hs.tab === 'Menunggu' ? 'Semua foto sudah diperiksa' : 'Tidak ada foto', hs.tab === 'Menunggu' ? 'Alhamdulillah, tidak ada antrean verifikasi.' : '') + '</div>') +
+            (n > 1 ? '<div class="halaman"><span class="redup kecil">Halaman ' + d.halaman + ' dari ' + n + '</span><div class="pil"><button data-hal="' + (d.halaman - 1) + '"' + (d.halaman <= 1 ? ' disabled' : '') + '>' + ik('kiri') + '</button><button class="on">' + d.halaman + '</button><button data-hal="' + (d.halaman + 1) + '"' + (d.halaman >= n ? ' disabled' : '') + '>' + ik('kanan') + '</button></div></div>' : '');
+          var cari = function (vid) { return d.baris.filter(function (x) { return x.id === vid; })[0]; };
+          var pergi = function (vid) { var k = $('[data-v="' + vid + '"]', ctx.el); if (k) { k.classList.add('pergi'); setTimeout(function () { k.remove(); if (!$('.verif-kartu', ctx.el)) Router.muatUlang(); }, 250); } };
+          var setelah = function (vid) { return function () { if (hs.tab === 'Menunggu') pergi(vid); else Router.muatUlang(); }; };
+          ctx.on('click', '[data-tab]', function (e, t) { hs.tab = t.dataset.tab; hs.hal = 1; ctx.segar(); });
+          ctx.on('click', '[data-hal]', function (e, t) { hs.hal = +t.dataset.hal; ctx.segar(); });
+          ctx.on('click', '[data-buka]', function (e, t) { var x = cari(t.dataset.buka); A.verifSatu(x, setelah(x.id)); });
+          ctx.on('click', '[data-terima]', function (e, b) {
+            var vid = b.dataset.terima; UI.sibuk(b, true, '');
+            A.verifKirim([vid], 'terima').then(function () { UI.toast('Diterima: ' + cari(vid).santri); setelah(vid)(); }).catch(function (er) { UI.sibuk(b, false); UI.galat(er); });
+          });
+          ctx.on('click', '[data-tolak]', function (e, b) { var x = cari(b.dataset.tolak); A.formTolak([x.id], x.santri + ' · ' + A.hariTgl(x.tanggal), setelah(x.id)); });
+          ctx.on('click', '#terimaSemua', function (e, b) {
+            var ids = d.baris.map(function (x) { return x.id; });
+            UI.konfirmasi({ judul: 'Terima ' + ids.length + ' foto?', pesan: 'Pastikan Anda sudah melihat semua foto di halaman ini. Kehadiran ' + ids.length + ' santri akan tercatat <b>Hadir</b>.', ya: 'Terima semua' }).then(function (ya) {
+              if (!ya) return; UI.sibuk(b, true, 'Menyimpan…');
+              A.verifKirim(ids, 'terima').then(function () { UI.toast(ids.length + ' foto diterima.'); Router.muatUlang(); }).catch(function (er) { UI.sibuk(b, false); UI.galat(er); });
+            });
+          });
+        });
+      } });
+  }
+  halVerif(PB, 'p/verifikasi');
+  halVerif(AD, 'a/verifikasi');
 })(window);
