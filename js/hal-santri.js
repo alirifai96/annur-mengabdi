@@ -241,6 +241,43 @@
       } });
   };
 
+  /* ---------- Ganti PIN santri (4 angka) ---------- */
+  A.formGantiPinSantri = function () {
+    var kolom = function (id, label, bantu) { return '<div class="isian"><label for="' + id + '">' + label + '</label><input class="masukan pin-4" id="' + id + '" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="' + (id === 'pLama' ? 'current-password' : 'new-password') + '" placeholder="••••"><small class="galat-kolom" data-g="' + id + '"></small>' + (bantu ? '<small class="redup">' + bantu + '</small>' : '') + '</div>'; };
+    UI.modal({ judul: 'Ganti PIN', html: '<form id="fPin" class="tumpuk" autocomplete="off">' +
+      kolom('pLama', 'PIN saat ini', 'Belum pernah mengganti? PIN Anda adalah 4 angka terakhir nomor HP.') + kolom('pBaru', 'PIN baru', '4 angka, bukan angka sama semua (1111) atau berurutan (1234).') + kolom('pUlang', 'Ulangi PIN baru') +
+      '<label class="baris kecil" style="gap:8px;cursor:pointer"><input type="checkbox" id="lihatPin"> Tampilkan angka</label>' +
+      '<div class="catatan">' + ik('info') + '<div>Ingat PIN baru Anda. Bila lupa, minta Admin mereset PIN ke 4 angka terakhir nomor HP.</div></div></form>',
+      kaki: '<button class="btn garis" data-tutup>Batal</button><button class="btn" id="okPin" form="fPin" type="submit">' + ik('cek') + 'Simpan PIN</button>',
+      siap: function (m) {
+        var f = $('#fPin', m.el), el = function (id) { return $('#' + id, m.el); };
+        var tanda = function (id, pesan) { $('[data-g="' + id + '"]', m.el).textContent = pesan || ''; el(id).classList.toggle('salah', !!pesan); };
+        A.$$('.pin-4', m.el).forEach(function (i) { i.oninput = function () { i.value = i.value.replace(/\D/g, '').slice(0, 4); tanda(i.id, ''); }; });
+        el('lihatPin').onchange = function () { var t = this.checked ? 'text' : 'password'; A.$$('.pin-4', m.el).forEach(function (i) { i.type = t; }); };
+        f.onsubmit = function (e) {
+          e.preventDefault();
+          var lama = el('pLama').value, baru = el('pBaru').value, ulang = el('pUlang').value, ok = true;
+          if (lama.length !== 4) { tanda('pLama', 'Isi 4 angka PIN saat ini.'); ok = false; }
+          if (baru.length !== 4) { tanda('pBaru', 'PIN baru harus 4 angka.'); ok = false; }
+          else if (/^(\d)\1{3}$/.test(baru)) { tanda('pBaru', 'Jangan angka yang sama semua.'); ok = false; }
+          else if ('01234567890'.indexOf(baru) >= 0 || '09876543210'.indexOf(baru) >= 0) { tanda('pBaru', 'Jangan angka berurutan.'); ok = false; }
+          else if (baru === lama) { tanda('pBaru', 'Harus berbeda dari PIN saat ini.'); ok = false; }
+          if (ok && ulang !== baru) { tanda('pUlang', 'Tidak sama dengan PIN baru.'); ok = false; }
+          if (!ok) return;
+          var b = $('#okPin', m.el); UI.sibuk(b, true, 'Menyimpan…');
+          T('santri.gantiPin', { lama: lama, baru: baru }).then(function () {
+            m.tutup(); UI.toast('PIN berhasil diganti. Gunakan PIN baru saat masuk berikutnya.'); Router.muatUlang();
+          }).catch(function (er) {
+            UI.sibuk(b, false);
+            if (er.code === 'PIN_SALAH') { tanda('pLama', er.message); el('pLama').value = ''; el('pLama').focus(); }
+            else if (er.code === 'LOCKED') { m.tutup(); UI.galat(er); }
+            else if (er.fields && er.fields.baru) tanda('pBaru', er.message);
+            else UI.galat(er);
+          });
+        };
+      } });
+  };
+
   Router.daftar('s/profil', { peran: SANTRI, judul: 'Profil', kerangka: 'kartu',
     muat: function () { return [['santri.home', {}], ['lokasi.daftar', {}]]; },
     render: function (ctx) {
@@ -268,6 +305,7 @@
           '<div class="kartu tumpuk"><h3>Identitas</h3><div class="daftar"><div class="item"><div class="isi"><small>Nama</small><b>' + esc(d.me.nama) + '</b></div></div><div class="item"><div class="isi"><small>Kelompok</small><b>' + esc(d.kelompok ? d.kelompok.nama : '-') + '</b></div></div><div class="item"><div class="isi"><small>Pembimbing</small><b>' + esc(d.pembimbing.join(', ') || '-') + '</b></div></div></div></div>' +
           '<div class="kartu tumpuk"><h3>Kontak</h3>' + (d.me.punyaHp ? '<div class="isian"><label>Nomor HP/WhatsApp</label><div style="position:relative"><input class="masukan" readonly value="' + esc(d.me.no_hp) + '" style="padding-right:40px"><span style="position:absolute;right:12px;top:10px;color:var(--teks-2)">' + ik('gembok') + '</span></div><small class="redup">Nomor terkunci. Hubungi Admin untuk mengubahnya.</small></div>'
             : '<form id="fHp" class="tumpuk"><div class="isian"><label for="hp">Nomor HP/WhatsApp <span class="wajib">*</span></label><input class="masukan" id="hp" inputmode="tel" placeholder="08xxxxxxxxxx" required></div><small class="redup">Setelah disimpan, nomor terkunci dan 4 angka terakhirnya menjadi PIN Anda.</small><button class="btn penuh" type="submit">Simpan Nomor HP</button></form>') + '</div>' +
+          (d.me.punyaHp ? '<div class="kartu tumpuk"><h3>Keamanan</h3><div class="item" style="padding:0">' + ik('kunci') + '<div class="isi"><small>PIN masuk (4 angka)</small><b>' + (d.me.pinKustom ? 'PIN buatan Anda sendiri' : '4 angka terakhir nomor HP') + '</b></div><button class="btn garis kecil" id="gantiPin">' + ik('pena') + 'Ganti PIN</button></div></div>' : '') +
           '<div class="kartu tumpuk"><h3>Lokasi Pengabdian</h3>' + (pilihLok ? '<div class="kartu tipis" style="background:var(--p-ll)"><div class="baris antara"><b>' + esc(pilihLok.nama_tpa) + '</b><span class="lencana ' + (pilihLok.status === 'diajukan' ? 'l-emas' : 'l-hadir') + '">' + (pilihLok.status === 'diajukan' ? 'Diajukan' : 'Disetujui') + '</span></div><div class="kecil redup">Desa ' + esc(pilihLok.desa) + '</div>' +
             (pilihLok.pengelola ? '<div class="kecil">Pengelola: ' + esc(pilihLok.pengelola) + (pilihLok.hp_pengelola ? ' · ' + esc(pilihLok.hp_pengelola) : '') + '</div>' : '') + '</div>' : '<p class="redup" style="margin:0">Belum dipilih. Cari TPA/TPQ tempat Anda mengabdi.</p>') +
           '<div class="cari">' + ik('cari') + '<input class="masukan" id="cariLok" placeholder="' + (pilihLok ? 'Ganti lokasi: cari desa atau TPA/TPQ…' : 'Cari desa atau TPA/TPQ…') + '" autocomplete="off"></div><div id="hasilLok"></div>' +
@@ -275,6 +313,7 @@
         var cl = $('#cariLok', ctx.el); cl.oninput = function () { cari = cl.value; $('#hasilLok', ctx.el).innerHTML = daftarLok(); };
         ctx.on('click', '[data-lok]', function (e, t) { simpan({ lokasi_id: t.dataset.lok }, null); });
         ctx.on('click', '#ajukanLok', function () { A.formLokasiBaru({ nama_tpa: cari }, function (data) { simpan(data, null); }); });
+        ctx.on('click', '#gantiPin', function () { A.formGantiPinSantri(); });
         var fh = $('#fHp', ctx.el);
         if (fh) fh.onsubmit = function (e) {
           e.preventDefault(); var v = $('#hp', ctx.el).value, b = $('button', fh);

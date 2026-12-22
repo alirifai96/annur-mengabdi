@@ -167,6 +167,7 @@
             '<button class="btn garis kecil" id="pdfSantri">' + ik('laporan') + 'Rekap PDF</button></div>' +
             (s.terkunci ? '<div class="catatan merah">' + ik('gembok') + '<div>Akun santri ini sedang terkunci karena salah PIN berkali-kali.' + (adm() ? ' <button class="btn kecil bahaya" id="buka">Buka kunci</button>' : ' Hubungi Admin.') + '</div></div>' : '') +
             '<div class="grid2 hp-satu"><div class="kartu"><div class="daftar"><div class="item">' + ik('hp') + '<div class="isi"><small>Nomor HP/WhatsApp</small><b>' + esc(s.no_hp || 'Belum diisi') + '</b></div>' + (s.no_hp ? '<a class="btn ikon" style="color:#16A34A" target="_blank" rel="noopener" href="' + A.waLink(s.no_hp) + '">' + ik('wa') + '</a>' : '') + (adm() && s.no_hp ? '<button class="btn kecil hantu" style="color:#DC2626" data-kosong="hp">' + ik('sampah') + 'Kosongkan</button>' : '') + '</div>' +
+            (adm() && s.no_hp ? '<div class="item">' + ik('kunci') + '<div class="isi"><small>PIN masuk</small><b>' + (s.pinKustom ? 'Diganti santri sendiri' : '4 angka terakhir nomor HP') + '</b></div><button class="btn kecil hantu" data-reset-pin>' + ik('kunci') + 'Reset PIN</button></div>' : '') +
             '<div class="item">' + ik('lokasi') + '<div class="isi"><small>Lokasi pengabdian</small><b>' + esc(l.nama_tpa ? l.nama_tpa + ', ' + l.desa : 'Belum diisi') + '</b></div>' + (adm() && l.nama_tpa ? '<button class="btn kecil hantu" style="color:#DC2626" data-kosong="lokasi">' + ik('sampah') + 'Kosongkan</button>' : '') + '</div>' +
             '<div class="item">' + ik('orang') + '<div class="isi"><small>Pengelola TPA/TPQ</small><b>' + esc(l.pengelola || '-') + '</b></div>' + (l.hp_pengelola ? '<a class="btn ikon" style="color:#16A34A" target="_blank" rel="noopener" href="' + A.waLink(l.hp_pengelola) + '">' + ik('wa') + '</a>' : '') + '</div></div></div>' +
             '<div class="grid2">' + Object.keys(c).filter(function (k) { return c[k] || ['Hadir', 'Izin', 'Tidak Hadir', 'Belum Mengirim'].indexOf(k) >= 0; }).map(function (k) { return '<div class="stat"><span>' + (A.STATUS_LABEL[k] || k) + '</span><b class="angka" style="color:' + { Hadir: 'var(--hadir)', Izin: 'var(--izin)', 'Tidak Hadir': 'var(--alpa)', 'Belum Mengirim': 'var(--belum)', Menunggu: 'var(--emas-d)', Ditolak: '#BE123C' }[k] + '">' + c[k] + '</b></div>'; }).join('') + '</div></div>' +
@@ -182,6 +183,10 @@
             A.koreksiAtauDetail(h, s, ctx);
           });
           ctx.on('click', '[data-kosong]', function (e, t) { A.kosongkanSantri(s, t.dataset.kosong); });
+          ctx.on('click', '[data-reset-pin]', function () {
+            UI.konfirmasi({ judul: 'Reset PIN santri?', pesan: 'PIN <b>' + esc(s.nama) + '</b> akan dikembalikan ke <b>4 angka terakhir nomor HP</b> (' + esc(String(s.no_hp).slice(-4)) + '). Sampaikan ke santri, lalu sarankan ia mengganti PIN dari menu Profil.', ya: 'Reset PIN' })
+              .then(function (ya) { if (ya) T('adm.santri.resetPin', { santri_id: s.id }).then(function (r) { UI.toast('PIN direset ke ' + r.pin + '.'); Router.muatUlang(); }).catch(UI.galat); });
+          });
           ctx.on('click', '#pdfSantri', function (e, b) { A.unduhPdf(App().pp({ jenis: 'santri', santri_id: s.id }), b); });
           ctx.on('click', '#buka', function (e, b) { UI.sibuk(b, true); T('adm.bukaKunci', { jenis: 'santri', id: s.id }).then(function () { UI.toast('Akun dibuka.'); Router.muatUlang(); }).catch(function (er) { UI.sibuk(b, false); UI.galat(er); }); });
         });

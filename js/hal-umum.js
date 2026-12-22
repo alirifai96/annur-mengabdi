@@ -8,7 +8,7 @@
     var me = Object.assign({}, d.me, { wajibGanti: !!d.wajibGanti, butuhProfil: !!d.butuhProfil });
     Sesi.simpan(d.token, me);
     if (boot && boot.ok) Sesi.terapkanBoot(boot.data);
-    if (d.pinBerubah) UI.toast('PIN Anda diperbarui Admin: 4 angka terakhir nomor HP terbaru.', 'info');
+    if (d.pinBerubah) UI.toast('PIN Anda direset Admin: kini 4 angka terakhir nomor HP. Anda bisa menggantinya di menu Profil.', 'info');
     var tujuan = me.wajibGanti ? '#/ganti-pin' : me.butuhProfil ? '#/s/profil' : W.App.beranda();
     if (!boot || !boot.ok) return Sesi.muatBoot().catch(function () { }).then(function () { Router.ke(tujuan, true); W.App.setelahMasuk(); });
     Router.ke(tujuan, true); W.App.setelahMasuk();
