@@ -350,6 +350,7 @@
           '<div class="kartu tumpuk"><h3>Kontak</h3>' + (d.me.punyaHp ? '<div class="isian"><label>Nomor HP/WhatsApp</label><div style="position:relative"><input class="masukan" readonly value="' + esc(d.me.no_hp) + '" style="padding-right:40px"><span style="position:absolute;right:12px;top:10px;color:var(--teks-2)">' + ik('gembok') + '</span></div><small class="redup">Nomor terkunci. Hubungi Admin untuk mengubahnya.</small></div>'
             : '<form id="fHp" class="tumpuk"><div class="isian"><label for="hp">Nomor HP/WhatsApp <span class="wajib">*</span></label><input class="masukan" id="hp" inputmode="tel" placeholder="08xxxxxxxxxx" required></div><small class="redup">Setelah disimpan, nomor terkunci dan 4 angka terakhirnya menjadi PIN Anda.</small><button class="btn penuh" type="submit">Simpan Nomor HP</button></form>') + '</div>' +
           (d.me.punyaHp ? '<div class="kartu tumpuk"><h3>Keamanan</h3><div class="item" style="padding:0">' + ik('kunci') + '<div class="isi"><small>PIN masuk (4 angka)</small><b>' + (d.me.pinKustom ? 'PIN buatan Anda sendiri' : '4 angka terakhir nomor HP') + '</b></div><button class="btn garis kecil" id="gantiPin">' + ik('pena') + 'Ganti PIN</button></div></div>' : '') +
+          '<div id="sertWadah"></div>' +
           '<div class="kartu tumpuk"><h3>Lokasi Pengabdian</h3>' + (pilihLok ? '<div class="kartu tipis" style="background:var(--p-ll)"><div class="baris antara"><b>' + esc(pilihLok.nama_tpa) + '</b><span class="lencana ' + (pilihLok.status === 'diajukan' ? 'l-emas' : 'l-hadir') + '">' + (pilihLok.status === 'diajukan' ? 'Diajukan' : 'Disetujui') + '</span></div><div class="kecil redup">Desa ' + esc(pilihLok.desa) + '</div>' +
             (pilihLok.pengelola ? '<div class="kecil">Pengelola: ' + esc(pilihLok.pengelola) + (pilihLok.hp_pengelola ? ' · ' + esc(pilihLok.hp_pengelola) : '') + '</div>' : '') + '</div>' : '<p class="redup" style="margin:0">Belum dipilih. Cari TPA/TPQ tempat Anda mengabdi.</p>') +
           '<div class="cari">' + ik('cari') + '<input class="masukan" id="cariLok" placeholder="' + (pilihLok ? 'Ganti lokasi: cari desa atau TPA/TPQ…' : 'Cari desa atau TPA/TPQ…') + '" autocomplete="off"></div><div id="hasilLok"></div>' +
@@ -358,6 +359,7 @@
         ctx.on('click', '[data-lok]', function (e, t) { simpan({ lokasi_id: t.dataset.lok }, null); });
         ctx.on('click', '#ajukanLok', function () { A.formLokasiBaru({ nama_tpa: cari }, function (data) { simpan(data, null); }); });
         ctx.on('click', '#gantiPin', function () { A.formGantiPinSantri(); });
+        if (A.Sertifikat) A.Sertifikat.kartuSantri($('#sertWadah', ctx.el), ctx);
         var fh = $('#fHp', ctx.el);
         if (fh) fh.onsubmit = function (e) {
           e.preventDefault(); var v = $('#hp', ctx.el).value, b = $('button', fh);

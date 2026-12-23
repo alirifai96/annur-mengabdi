@@ -78,7 +78,7 @@
   /* ---------------- Klien API ---------------- */
   var BACA = {};
   function aksiBaca(d) { d.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-  aksiBaca('pub.awal pub.santri pub.staf auth.boot santri.home santri.riwayat lokasi.daftar staf.home staf.santri staf.pantau peringkat.harian peringkat.rekap santri.detail absen.harian absen.matriks dok.list dok.thumbs dok.foto dok.zip.rencana dok.zip.bagian laporan.riwayat laporan.unduh adm.dash adm.santri adm.kelompok adm.pengguna adm.lokasi adm.program adm.pengaturan adm.log adm.ekspor');
+  aksiBaca('pub.awal pub.santri pub.staf auth.boot santri.home santri.riwayat lokasi.daftar staf.home staf.santri staf.pantau peringkat.harian peringkat.rekap santri.detail absen.harian absen.matriks dok.list dok.thumbs dok.foto dok.zip.rencana dok.zip.bagian laporan.riwayat laporan.unduh adm.dash adm.santri adm.kelompok adm.pengguna adm.lokasi adm.program adm.pengaturan adm.log adm.ekspor sertifikat.data pub.sertifikat.cek');
   function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
   ApiError.prototype = Object.create(Error.prototype);
 

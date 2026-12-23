@@ -366,6 +366,7 @@
             .concat([['santri', 'orang', 'Rekap absensi per santri', 'PDF · rincian harian'], ['dok_tgl', 'kalender', 'Dokumentasi per tanggal', 'ZIP foto'], ['dok_santri', 'galeri', 'Dokumentasi per santri', 'ZIP foto'], ['dok_kel', 'paket', 'Seluruh dokumentasi ' + (admin ? 'program' : 'kelompok'), 'ZIP foto · dipecah otomatis']]);
           var perluKel = hs.jenis === 'kelompok';
           ctx.el.innerHTML = (peran === PB ? judulPonsel('Laporan', App().pilihKelHtml('pil-prog')) : '') + judulHal(admin ? 'Laporan & Ekspor' : 'Laporan', 'Buat laporan absensi PDF atau unduh dokumentasi.', '') +
+            '<a class="kartu klik baris" href="#/' + (admin ? 'a' : 'p') + '/sertifikat" id="keSert" style="gap:12px;text-decoration:none;color:inherit;margin-bottom:14px"><span class="ik-bulat emas">' + ik('piala') + '</span><div style="flex:1"><b>Sertifikat Partisipasi</b><div class="kecil redup">' + (admin ? 'Unduh sertifikat santri & pembimbing (PDF)' : 'Sertifikat Anda & santri bimbingan (PDF)') + '</div></div>' + ik('kanan') + '</a>' +
             '<div class="grid2 hp-satu" style="align-items:start"><div class="tumpuk"><div class="kartu tumpuk"><h3>Jenis laporan</h3><div class="pilihan-kartu">' + jenis.map(function (j) {
               return '<label><input type="radio" name="jenis" value="' + j[0] + '"' + (hs.jenis === j[0] ? ' checked' : '') + '>' + ik(j[1]) + '<div><b>' + j[2] + '</b><small>' + j[3] + '</small></div></label>'; }).join('') + '</div></div>' +
             '<div class="kartu tumpuk"><h3>Parameter</h3>' +

@@ -531,3 +531,15 @@ select.chip.on { background-color: var(--p-l); color: var(--p-d); border-color: 
 .podium-k.p1 .medali.papan-no { width: 48px; height: 48px; font-size: 20px; }
 .no-p.papan-no { font-size: 14px; }
 .papan-baris .papan-no.m1 { background: #D4A017; color: #1F2937; } .papan-baris .papan-no.m2 { background: #94A3B8; color: #1F2937; } .papan-baris .papan-no.m3 { background: #A35A22; color: #fff; }
+
+/* ---------- v1.7 Sertifikat ---------- */
+.ik-bulat { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--p-ll); color: var(--p); }
+.ik-bulat.emas { background: var(--emas-l); color: var(--emas-d); }
+.ik-bulat svg { width: 20px; height: 20px; }
+a.kartu.klik { display: flex; align-items: center; transition: border-color .15s, transform .15s; }
+a.kartu.klik:hover { border-color: var(--emas); }
+a.kartu.klik:active { transform: scale(.99); }
+.sert-pratinjau { border-radius: 10px; overflow: hidden; border: 1px solid var(--garis); background: #FFFDF7; box-shadow: 0 6px 20px rgba(15,118,110,.10); line-height: 0; }
+.sert-pratinjau canvas { width: 100%; height: auto; display: block; }
+.sert-cek { max-width: 440px; width: 100%; margin: 10vh auto 0; }
+.sert-cek img { border-radius: 14px; }
