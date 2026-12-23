@@ -57,6 +57,9 @@
     perisai: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
     santri: '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
     lapis: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5M2 12l10 5 10-5"/>',
+    hati: '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
+    naik: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+    piala: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>',
     cekBul: '<circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/>', silangBul: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
     hp: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', arsip: '<rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8M10 12h4"/>',
     paket: '<path d="m7.5 4.3 9 5.2M21 8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/>',
@@ -75,7 +78,7 @@
   /* ---------------- Klien API ---------------- */
   var BACA = {};
   function aksiBaca(d) { d.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-  aksiBaca('pub.awal pub.santri pub.staf auth.boot santri.home santri.riwayat lokasi.daftar staf.home staf.santri staf.pantau santri.detail absen.harian absen.matriks dok.list dok.thumbs dok.foto dok.zip.rencana dok.zip.bagian laporan.riwayat laporan.unduh adm.dash adm.santri adm.kelompok adm.pengguna adm.lokasi adm.program adm.pengaturan adm.log adm.ekspor');
+  aksiBaca('pub.awal pub.santri pub.staf auth.boot santri.home santri.riwayat lokasi.daftar staf.home staf.santri staf.pantau peringkat.harian peringkat.rekap santri.detail absen.harian absen.matriks dok.list dok.thumbs dok.foto dok.zip.rencana dok.zip.bagian laporan.riwayat laporan.unduh adm.dash adm.santri adm.kelompok adm.pengguna adm.lokasi adm.program adm.pengaturan adm.log adm.ekspor');
   function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
   ApiError.prototype = Object.create(Error.prototype);
 
@@ -234,6 +237,11 @@
     },
     tunda: function (fn) { if (this.kembali) { this.antre.push(fn); return true; } return false; }
   };
+  /* Klik "Ingatkan via WhatsApp" dicatat untuk penilaian Pembimbing Teraktif (diam, tidak menghalangi) */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('[data-wa-santri]'); if (!a || !Sesi.peran() || Sesi.peran() === 'santri') return;
+    try { API.panggil('wa.ingatkan', { santri_id: a.getAttribute('data-wa-santri') }, { diam: true }).catch(function () { }); } catch (er) { }
+  }, true);
   W.addEventListener('popstate', function (e) {
     if (Riwayat.kembali) { Riwayat.kembali = false; var q = Riwayat.antre; Riwayat.antre = []; q.forEach(function (fn) { fn(); }); return; }
     var st = e.state && e.state.anModal;

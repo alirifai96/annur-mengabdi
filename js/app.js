@@ -7,7 +7,7 @@
     santri: [['s/beranda', 'rumah', 'Beranda'], ['s/kirim', 'kamera', 'Kirim', 'tengah'], ['s/kehadiran', 'kalender', 'Kehadiran'], ['s/profil', 'orang', 'Profil']],
     pembimbing: [['p/beranda', 'rumah', 'Beranda'], ['p/verifikasi', 'cekBul', 'Verifikasi', 'verif'], ['p/santri', 'orang2', 'Santri'], ['p/absensi', 'kalender', 'Absensi'], ['p/dokumentasi', 'galeri', 'Galeri'], ['p/laporan', 'laporan', 'Laporan']],
     admin: [['a/dashboard', 'grafik', 'Dashboard'], ['a/santri', 'santri', 'Santri'], ['a/kelompok', 'lapis', 'Kelompok & Penugasan'], ['a/akun', 'perisai', 'Pembimbing & Admin'], ['a/lokasi', 'lokasi', 'Lokasi', 'lokasi'],
-      ['a/absensi', 'kalender', 'Monitoring Absensi'], ['a/verifikasi', 'cekBul', 'Verifikasi Foto', 'verif'], ['a/dokumentasi', 'galeri', 'Bank Dokumentasi'], ['a/laporan', 'laporan', 'Laporan & Ekspor'], ['a/program', 'atur', 'Program & Pengaturan'], ['a/log', 'daftar', 'Log Aktivitas']]
+      ['a/absensi', 'kalender', 'Monitoring Absensi'], ['a/verifikasi', 'cekBul', 'Verifikasi Foto', 'verif'], ['a/peringkat', 'piala', 'Pembimbing Teraktif'], ['a/dokumentasi', 'galeri', 'Bank Dokumentasi'], ['a/laporan', 'laporan', 'Laporan & Ekspor'], ['a/program', 'atur', 'Program & Pengaturan'], ['a/log', 'daftar', 'Log Aktivitas']]
   };
   var AWAL = { santri: '#/s/beranda', pembimbing: '#/p/beranda', admin: '#/a/dashboard' };
   var shellAktif = '';
