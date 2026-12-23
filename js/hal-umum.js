@@ -16,14 +16,41 @@
 
   /* ---------------- Pilih akses ---------------- */
   Router.daftar('', { tamu: true, judul: 'Masuk', render: function (ctx) {
-    var tulis = function (awal) {
+    var BLN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    var tglPendek = function (t) { var p = String(t || '').split('-'); return p.length === 3 ? (+p[2]) + ' ' + BLN[+p[1] - 1] + ' ' + p[0] : ''; };
+    var hariAntara = function (a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 864e5); };
+    var sapa = function () { var j = new Date().getHours(); return j < 11 ? 'Selamat pagi' : j < 15 ? 'Selamat siang' : j < 18 ? 'Selamat sore' : 'Selamat malam'; };
+    var kartuProgram = function (awal) {
       var prog = awal && awal.program;
-      ctx.el.innerHTML = '<div class="layar"><div class="hero-logo"><img src="./img/logo-lengkap.jpg" alt="Santri An-Nur Mengabdi — Berkhidmat untuk Pesantren, Umat dan Negeri" width="1024" height="683"></div>' +
-        '<div class="pilihan"><button data-ke="#/santri-masuk"><span class="ik">' + ik('santri') + '</span><span style="flex:1"><b>Santri</b><small>Kirim dokumentasi harian</small></span>' + ik('kanan', 'chevron') + '</button>' +
-        '<button data-ke="#/staf-masuk"><span class="ik">' + ik('perisai') + '</span><span style="flex:1"><b>Pembimbing / Admin</b><small>Pantau & kelola kegiatan</small></span>' + ik('kanan', 'chevron') + '</button></div>' +
-        '<div class="kaki-awal">' + (prog ? '<span class="lencana l-garis-emas">' + ik('kalender') + ' Program aktif: ' + esc(prog.nama) + '</span>' : '') +
-        '<div class="pasang" ' + (W.App.bisaPasang() ? '' : 'hidden') + '>' + ik('pasang') + '<div class="isi"><b>Pasang aplikasi</b>Buka lebih cepat dari layar utama HP</div><button class="btn garis kecil" data-pasang>Pasang</button></div>' +
-        '<small class="redup">Versi 1.0 · ' + new Date().getFullYear() + '</small></div></div>';
+      if (!prog) return '<div class="awal-prog kosong-prog"><span class="awal-prog-ik">' + ik('kalender') + '</span><div><b>Belum ada program aktif</b><small>Menunggu jadwal dari panitia</small></div></div>';
+      var d = new Date(), hari = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+      var total = hariAntara(prog.tgl_mulai, prog.tgl_selesai) + 1, ke = hariAntara(prog.tgl_mulai, hari) + 1, pct, ket;
+      if (ke < 1) { pct = 0; ket = 'Dimulai ' + (1 - ke) + ' hari lagi'; }
+      else if (ke > total) { pct = 100; ket = 'Program telah selesai'; }
+      else { pct = Math.round(ke / total * 100); ket = 'Hari ke-' + ke + ' dari ' + total; }
+      var kel = (awal.kelompok || []).length;
+      return '<div class="awal-prog"><div class="awal-prog-atas"><span class="awal-prog-ik">' + ik('kalender') + '</span><div style="flex:1;min-width:0"><small>Program aktif</small><b>' + esc(prog.nama) + '</b></div>' + (kel ? '<span class="awal-kel">' + kel + ' kelompok</span>' : '') + '</div>' +
+        '<div class="awal-bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100" aria-label="Kemajuan program"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="awal-prog-bawah"><span>' + esc(ket) + '</span><span>' + esc(tglPendek(prog.tgl_mulai)) + ' – ' + esc(tglPendek(prog.tgl_selesai)) + '</span></div></div>';
+    };
+    var tulis = function (awal) {
+      var lb = (awal && awal.lembaga) || {};
+      ctx.el.innerHTML = '<div class="awal">' +
+        '<section class="awal-kiri"><div class="awal-pola" aria-hidden="true"></div>' +
+          '<div class="awal-logo"><img src="./img/logo-lengkap.jpg" alt="Santri An-Nur Mengabdi — Berkhidmat untuk Pesantren, Umat dan Negeri" width="1024" height="683"></div>' +
+          '<p class="awal-ayat"><span class="awal-arab" lang="ar" dir="rtl">خَيْرُ النَّاسِ أَنْفَعُهُمْ لِلنَّاسِ</span>“Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia.”<small>HR. Ahmad &amp; Thabrani</small></p>' +
+          '<div class="awal-prog-wadah lebar-saja">' + kartuProgram(awal) + '</div>' +
+        '</section>' +
+        '<section class="awal-kanan"><div class="awal-isi">' +
+          '<div class="awal-salam"><span class="awal-eyebrow">' + sapa() + '</span><h1>Assalamu\'alaikum</h1><p>Silakan pilih cara masuk sesuai peran Anda.</p></div>' +
+          '<div class="awal-peran">' +
+            '<button class="peran-kartu santri" data-ke="#/santri-masuk"><span class="peran-ik">' + ik('santri') + '</span><span class="peran-teks"><b>Santri</b><small>Kirim foto dokumentasi & lihat kehadiran</small></span><span class="peran-panah">' + ik('kanan') + '</span></button>' +
+            '<button class="peran-kartu staf" data-ke="#/staf-masuk"><span class="peran-ik">' + ik('perisai') + '</span><span class="peran-teks"><b>Pembimbing / Admin</b><small>Verifikasi, pantau & kelola kegiatan</small></span><span class="peran-panah">' + ik('kanan') + '</span></button>' +
+          '</div>' +
+          '<div class="awal-prog-wadah hp-saja">' + kartuProgram(awal) + '</div>' +
+          '<div class="pasang" ' + (W.App.bisaPasang() ? '' : 'hidden') + '>' + ik('pasang') + '<div class="isi"><b>Pasang aplikasi</b>Buka lebih cepat dari layar utama HP</div><button class="btn garis kecil" data-pasang>Pasang</button></div>' +
+          '<footer class="awal-kaki"><b>' + esc(lb.nama || 'Pondok Pesantren An-Nur') + '</b>' + (lb.alamat ? ' · ' + esc(lb.alamat) : '') + '<br><small>AN-NUR MENGABDI · versi 1.8 · ' + new Date().getFullYear() + '</small></footer>' +
+        '</div></section></div>';
     };
     tulis(null);
     ctx.on('click', '[data-ke]', function (e, b) { Router.ke(b.dataset.ke); });
