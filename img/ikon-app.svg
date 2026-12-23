@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17988D"/><stop offset=".55" stop-color="#0F766E"/><stop offset="1" stop-color="#0A3E39"/></linearGradient>
+    <linearGradient id="emas" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7D774"/><stop offset="1" stop-color="#C8930F"/></linearGradient>
+    <radialGradient id="cahaya" cx=".5" cy=".42" r=".5"><stop offset="0" stop-color="#FFF4C2" stop-opacity=".55"/><stop offset="1" stop-color="#FFF4C2" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="226" r="190" fill="url(#cahaya)"/>
+  <polygon points="256.0,68.0 305.8,117.8 376.2,117.8 376.2,188.2 426.0,238.0 376.2,287.8 376.2,358.2 305.8,358.2 256.0,408.0 206.2,358.2 135.8,358.2 135.8,287.8 86.0,238.0 135.8,188.2 135.8,117.8 206.2,117.8" fill="none" stroke="url(#emas)" stroke-width="12" stroke-linejoin="round"/>
+  <polygon points="256.0,98.0 297.0,139.1 355.0,139.0 354.9,197.0 396.0,238.0 354.9,279.0 355.0,337.0 297.0,336.9 256.0,378.0 215.0,336.9 157.0,337.0 157.1,279.0 116.0,238.0 157.1,197.0 157.0,139.0 215.0,139.1" fill="#0B4A44" fill-opacity=".35"/>
+  <!-- nyala cahaya (nur) -->
+  <path d="M256 112 C 288 160, 304 186, 300 214 C 296 244, 276 262, 256 262 C 236 262, 216 244, 212 214 C 208 186, 224 160, 256 112 Z" fill="url(#emas)"/>
+  <path d="M256 178 C 270 198, 276 210, 274 224 C 272 238, 264 246, 256 246 C 248 246, 240 238, 238 224 C 236 210, 242 198, 256 178 Z" fill="#FFF8DC"/>
+  <!-- kitab terbuka (ilmu yang diamalkan) -->
+  <path d="M256 300 C 222 278, 170 270, 120 278 L 120 352 C 170 344, 222 352, 256 374 Z" fill="#FFFFFF"/>
+  <path d="M256 300 C 290 278, 342 270, 392 278 L 392 352 C 342 344, 290 352, 256 374 Z" fill="#E9F5F3"/>
+  <path d="M256 300 L 256 374" stroke="#0F766E" stroke-width="4"/>
+  <path d="M112 360 C 168 350, 222 360, 256 384 C 290 360, 344 350, 400 360" fill="none" stroke="url(#emas)" stroke-width="9" stroke-linecap="round"/>
+</svg>

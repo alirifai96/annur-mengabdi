@@ -81,7 +81,7 @@
       }).join('') + '</nav>';
     },
     sisi: function (peran) {
-      return '<aside class="sisi"><div class="merek"><img src="./img/logo.png" alt=""><div><b>AN-NUR MENGABDI</b><small>' + (peran === 'admin' ? 'Admin Utama' : 'Pembimbing') + '</small></div></div><nav>' +
+      return '<aside class="sisi"><div class="merek"><img src="./img/ikon-app.svg" alt=""><div><b>AN-NUR MENGABDI</b><small>' + (peran === 'admin' ? 'Admin Utama' : 'Pembimbing') + '</small></div></div><nav>' +
         MENU[peran].map(function (m) { return '<a href="#/' + m[0] + '">' + ik(m[1]) + '<span>' + m[2] + '</span>' + (m[3] ? '<span class="titik" data-badge="' + m[3] + '" hidden></span>' : '') + '</a>'; }).join('') +
         '</nav><div class="bawah"><a href="#/keluar">' + ik('keluar') + '<span>Keluar</span></a></div></aside>';
     },
@@ -146,7 +146,7 @@
       }).catch(function (er) { if (er.code === 'AUTH_REQUIRED') Sesi.berakhir(er.message); });
       if (!Sesi.me.wajibGanti) prefetchPeran();
     } else if (punya) {
-      $('#app').innerHTML = '<div class="layar" style="display:grid;place-items:center"><div class="tengah redup"><div class="logo"><img src="./img/logo.png" alt=""></div>Memuat…</div></div>';
+      $('#app').innerHTML = '<div class="layar" style="display:grid;place-items:center"><div class="tengah redup"><img src="./img/ikon-app.svg" alt="" width="72" height="72" style="display:block;margin:0 auto 10px">Memuat…</div></div>';
       Sesi.muatBoot().then(function () { Router.jalan(); App.setelahMasuk(); }).catch(function (e) {
         if (e.code === 'AUTH_REQUIRED' || !Sesi.me) { Sesi.hapus(); Router.ke('#/', true); Router.jalan(); return; }
         if (e.code === 'GANTI_PIN') { Router.jalan(); return; }
