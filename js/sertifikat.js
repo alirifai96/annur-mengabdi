@@ -82,7 +82,7 @@
     var wn = Math.min(760, Math.max(360, g.measureText(item.nama).width + 60));
     g.strokeStyle = '#D4A017'; g.lineWidth = 2; g.beginPath(); g.moveTo(LW / 2 - wn / 2, 364); g.lineTo(LW / 2 + wn / 2, 364); g.stroke();
     g.fillStyle = '#0F766E'; g.font = '700 16px ' + SANS;
-    g.fillText(item.peran === 'santri' ? 'Santri Pengabdi · Kelompok ' + item.kelompok : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 392);
+    g.fillText(item.peran === 'santri' ? 'Santri Mengabdi · Kelompok ' + item.kelompok : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 392);
     // isi
     var p = dasar.program, periode = tglPanjang(p.mulai) + ' – ' + tglPanjang(p.selesai), isi;
     if (item.peran === 'santri') isi = 'Atas partisipasi dan pengabdiannya dalam program ' + p.nama + (item.lokasi ? ' di ' + item.lokasi : '') + ', pada ' + periode + ', dengan kehadiran ' + item.hadir + ' dari ' + item.hari + ' hari' + (item.izin ? ' (' + item.izin + ' hari izin)' : '') + '.';
