@@ -46,6 +46,16 @@
     g.fill(); g.stroke(); g.fillStyle = warnaTeks; g.textBaseline = 'middle'; g.fillText(teks, x, y + 1); g.textBaseline = 'alphabetic';
   }
 
+  /** QR (pustaka qrcode-generator, MIT) digambar langsung ke canvas — tajam di PDF */
+  function qr(g, teks, x, y, ukuran) {
+    g.fillStyle = '#FFFFFF'; g.fillRect(x - 8, y - 8, ukuran + 16, ukuran + 16);
+    if (!W.qrcode) { g.strokeStyle = '#CBD5E1'; g.strokeRect(x, y, ukuran, ukuran); return; }
+    var q = W.qrcode(0, 'M'); q.addData(teks); q.make();
+    var n = q.getModuleCount(), c = ukuran / n;
+    g.fillStyle = '#0B3B37';
+    for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(x + k * c, y + r * c, c + 0.35, c + 0.35);
+  }
+
   /** Gambar satu sertifikat ke canvas (lebar px). */
   function gambar(canvas, item, dasar, img) {
     var s = canvas.width / LW, g = canvas.getContext('2d');
@@ -58,46 +68,44 @@
     g.lineWidth = 0.8; g.strokeRect(45, 45, LW - 90, LH - 90);
     [[62, 62], [LW - 62, 62], [62, LH - 62], [LW - 62, LH - 62]].forEach(function (p) { bintang(g, p[0], p[1], 15, '#D4A017'); });
     // kepala
-    if (img) g.drawImage(img, LW / 2 - 38, 66, 76, 76);
-    g.fillStyle = '#134E4A'; g.font = '700 15px ' + SANS; spasi(g, String(dasar.lembaga || '').toUpperCase(), LW / 2, 166, 2.2);
-    if (dasar.alamat) { g.fillStyle = '#64748B'; g.font = '500 12px ' + SANS; g.fillText(dasar.alamat, LW / 2, 185); }
-    g.fillStyle = '#0F766E'; g.font = '700 54px ' + SERIF; spasi(g, 'SERTIFIKAT', LW / 2, 246, 10);
+    if (img) g.drawImage(img, LW / 2 - 36, 58, 72, 72);
+    g.fillStyle = '#134E4A'; g.font = '700 15px ' + SANS; spasi(g, String(dasar.lembaga || '').toUpperCase(), LW / 2, 150, 2.2);
+    if (dasar.alamat) { g.fillStyle = '#64748B'; g.font = '500 12px ' + SANS; g.fillText(dasar.alamat, LW / 2, 168); }
+    g.fillStyle = '#0F766E'; g.font = '700 54px ' + SERIF; spasi(g, 'SERTIFIKAT', LW / 2, 226, 10);
     var sub = item.peran === 'santri' ? 'PENGHARGAAN PENGABDIAN SANTRI' : 'PENGHARGAAN PEMBIMBING PENGABDIAN';
-    g.fillStyle = '#B8860B'; g.font = '700 13.5px ' + SANS; var ws = spasi(g, sub, LW / 2, 278, 4.2);
-    g.strokeStyle = '#D4A017'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(LW / 2 - ws / 2 - 70, 273); g.lineTo(LW / 2 - ws / 2 - 16, 273); g.moveTo(LW / 2 + ws / 2 + 16, 273); g.lineTo(LW / 2 + ws / 2 + 70, 273); g.stroke();
+    g.fillStyle = '#B8860B'; g.font = '700 13.5px ' + SANS; var ws = spasi(g, sub, LW / 2, 256, 4.2);
+    g.strokeStyle = '#D4A017'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(LW / 2 - ws / 2 - 70, 251); g.lineTo(LW / 2 - ws / 2 - 16, 251); g.moveTo(LW / 2 + ws / 2 + 16, 251); g.lineTo(LW / 2 + ws / 2 + 70, 251); g.stroke();
     // penerima
-    g.fillStyle = '#475569'; g.font = '500 16px ' + SANS; g.fillText('Diberikan kepada', LW / 2, 322);
+    g.fillStyle = '#475569'; g.font = '500 16px ' + SANS; g.fillText('Diberikan kepada', LW / 2, 298);
     var uk = 46; g.font = '800 ' + uk + 'px ' + SANS; while (g.measureText(item.nama).width > 800 && uk > 26) { uk -= 2; g.font = '800 ' + uk + 'px ' + SANS; }
-    g.fillStyle = '#134E4A'; g.fillText(item.nama, LW / 2, 376);
+    g.fillStyle = '#134E4A'; g.fillText(item.nama, LW / 2, 348);
     var wn = Math.min(760, Math.max(360, g.measureText(item.nama).width + 60));
-    g.strokeStyle = '#D4A017'; g.lineWidth = 2; g.beginPath(); g.moveTo(LW / 2 - wn / 2, 394); g.lineTo(LW / 2 + wn / 2, 394); g.stroke();
+    g.strokeStyle = '#D4A017'; g.lineWidth = 2; g.beginPath(); g.moveTo(LW / 2 - wn / 2, 364); g.lineTo(LW / 2 + wn / 2, 364); g.stroke();
     g.fillStyle = '#0F766E'; g.font = '700 16px ' + SANS;
-    g.fillText(item.peran === 'santri' ? 'Santri Pengabdi · Kelompok ' + item.kelompok : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 424);
+    g.fillText(item.peran === 'santri' ? 'Santri Pengabdi · Kelompok ' + item.kelompok : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 392);
     // isi
     var p = dasar.program, periode = tglPanjang(p.mulai) + ' – ' + tglPanjang(p.selesai), isi;
     if (item.peran === 'santri') isi = 'Atas partisipasi dan pengabdiannya dalam program ' + p.nama + (item.lokasi ? ' di ' + item.lokasi : '') + ', pada ' + periode + ', dengan kehadiran ' + item.hadir + ' dari ' + item.hari + ' hari' + (item.izin ? ' (' + item.izin + ' hari izin)' : '') + '.';
     else isi = 'Atas dedikasi dan keikhlasannya membimbing ' + item.santri + ' santri dalam program ' + p.nama + ', pada ' + periode + (item.foto ? ', serta memverifikasi ' + item.foto + ' foto dokumentasi pengabdian.' : '.');
     g.fillStyle = '#1F2937'; g.font = '400 16px ' + SANS;
-    var bar = bungkus(g, isi, 800), y = 462; bar.forEach(function (b) { g.fillText(b, LW / 2, y); y += 25; });
+    var bar = bungkus(g, isi, 820), y = 426; bar.forEach(function (b) { g.fillText(b, LW / 2, y); y += 24; });
     // predikat / penghargaan
     var lencana = item.peran === 'santri' ? 'Predikat: ' + item.predikat + ' · Kehadiran ' + item.persen + '%'
       : item.juara ? 'Pembimbing Teraktif · ' + item.juara + '× juara harian' : item.top3 ? 'Pembimbing Teraktif · ' + item.top3 + '× masuk 3 besar' : '';
     y += 8; if (lencana) { pil(g, lencana, LW / 2, y + 4, '#FEF3C7', '#D4A017', '#92400E'); y += 40; }
     g.fillStyle = '#475569'; g.font = 'italic 400 13.5px ' + SANS; g.fillText('Semoga menjadi amal jariyah dan keberkahan ilmu. Barakallahu fiikum.', LW / 2, y + 8);
-    // tanda tangan
-    var ttd = (dasar.ttd || []).slice(0, 2), yT = 610, tempat = (dasar.alamat ? dasar.alamat.split(',')[0] + ', ' : '') + tglPanjang(dasar.terbit);
-    var posX = ttd.length === 2 ? [LW / 2 - 250, LW / 2 + 250] : [LW / 2 + 250];
+    // tanda tangan digital: QR berisi tautan cek keaslian + penanda tangan
+    var ttd = (dasar.ttd || []).slice(0, 2), yT = 584, tempat = (dasar.alamat ? dasar.alamat.split(',')[0] + ', ' : '') + tglPanjang(dasar.terbit);
     if (!ttd.length) ttd = [{ nama: '', jabatan: 'Pengasuh Pondok Pesantren' }];
-    g.fillStyle = '#1F2937'; g.font = '500 13.5px ' + SANS; g.fillText(tempat, posX[posX.length - 1], yT);
+    var posX = ttd.length === 2 ? [LW / 2 + 250, LW / 2 - 250] : [LW / 2 + 250];   // penanda tangan 1 di kanan
+    g.fillStyle = '#1F2937'; g.font = '500 13.5px ' + SANS; g.fillText(tempat, posX[0], yT);
     ttd.forEach(function (t, i) {
-      var x = posX[ttd.length === 2 ? (i === 0 ? 1 : 0) : 0];
-      g.fillStyle = '#475569'; g.font = '500 13.5px ' + SANS; g.fillText(t.jabatan || '', x, yT + 22);
-      g.strokeStyle = '#94A3B8'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x - 110, yT + 92); g.lineTo(x + 110, yT + 92); g.stroke();
-      g.fillStyle = '#134E4A'; g.font = '700 15px ' + SANS; g.fillText(t.nama || '(..............................)', x, yT + 86);
+      var x = posX[i];
+      g.fillStyle = '#475569'; g.font = '500 13.5px ' + SANS; g.fillText(t.jabatan || '', x, yT + 20);
+      qr(g, tautanCek(item.kode) + '&ttd=' + (i + 1), x - 37, yT + 29, 74);
+      g.fillStyle = '#134E4A'; g.font = '700 15px ' + SANS; g.fillText(t.nama || '(..............................)', x, yT + 122);
+      g.fillStyle = '#94A3B8'; g.font = 'italic 400 10px ' + SANS; g.fillText('Tanda tangan elektronik · pindai untuk verifikasi', x, yT + 136);
     });
-    // kaki: nomor & verifikasi
-    g.fillStyle = '#64748B'; g.font = '500 10.5px ' + SANS;
-    g.fillText('No. ' + item.kode + ' · Cek keaslian: ' + tautanCek(item.kode), LW / 2, LH - 58);
     g.setTransform(1, 0, 0, 1, 0, 0);
     return canvas;
   }
@@ -266,11 +274,11 @@
 
   /** Halaman publik: cek keaslian sertifikat */
   A.Router.daftar('cek-sertifikat', { tanpaShell: true, judul: 'Cek Sertifikat', render: function (ctx) {
-    var kode = String(ctx.q.kode || '').toUpperCase();
+    var kode = String(ctx.q.kode || '').toUpperCase(), ttdKe = +ctx.q.ttd || 0;
     function tulis(h) {
       ctx.el.innerHTML = '<div class="layar"><div class="kartu tumpuk sert-cek"><div class="tengah"><img src="./img/logo.png" alt="" width="64" height="64"><h2 style="margin:8px 0 2px">Cek Keaslian Sertifikat</h2><p class="redup" style="margin:0">AN-NUR MENGABDI</p></div>' +
         '<form id="fCek" class="baris" style="gap:8px"><input class="masukan" id="kode" placeholder="XXXX-XXXX-XXXX" value="' + esc(kode) + '" autocomplete="off" spellcheck="false" style="text-transform:uppercase;flex:1"><button class="btn" type="submit">Cek</button></form>' +
-        (h === null ? '' : h.valid ? '<div class="catatan hijau">' + ik('cek') + '<div><b>Sertifikat asli.</b><br>' + esc(h.nama) + ' — ' + esc(h.peran) + (h.kelompok ? ' · Kelompok ' + esc(h.kelompok) : '') + '<br><small>' + esc(h.program) + '</small></div></div>'
+        (h === null ? '' : h.valid ? '<div class="catatan hijau">' + ik('cek') + '<div><b>Sertifikat asli.</b><br>' + esc(h.nama) + ' — ' + esc(h.peran) + (h.kelompok ? ' · Kelompok ' + esc(h.kelompok) : '') + '<br><small>' + esc(h.program) + '</small>' + (ttdKe && h.ttd && h.ttd[ttdKe - 1] ? '<div style="margin-top:8px;padding-top:8px;border-top:1px solid currentColor"><small>Ditandatangani secara elektronik oleh</small><br><b>' + esc(h.ttd[ttdKe - 1].nama) + '</b><br><small>' + esc(h.ttd[ttdKe - 1].jabatan) + (h.lembaga ? ' · ' + esc(h.lembaga) : '') + (h.terbit ? ' · ' + esc(tglPanjang(h.terbit)) : '') + '</small></div>' : '') + '</div></div>'
           : '<div class="catatan merah">' + ik('awas') + '<div><b>Nomor tidak dikenali.</b> Periksa kembali penulisan nomor pada sertifikat.</div></div>') +
         '<a class="btn hantu kecil" href="#/" style="justify-self:center">Ke halaman masuk</a></div></div>';
       $('#fCek', ctx.el).onsubmit = function (e) { e.preventDefault(); A.Router.ke('#/cek-sertifikat?kode=' + encodeURIComponent($('#kode', ctx.el).value.trim().toUpperCase()), true); };
