@@ -19,8 +19,8 @@
   function geserTgl(t, n) { var d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function hashData(d) { var s = JSON.stringify(d), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; }
   function waLink(hp) { var n = String(hp || '').replace(/\D/g, ''); if (n.indexOf('0') === 0) n = '62' + n.slice(1); return 'https://wa.me/' + n; }
-  var STATUS_CLS = { 'Hadir': 'l-hadir', 'Belum Mengirim': 'l-belum', 'Izin': 'l-izin', 'Tidak Hadir': 'l-alpa', 'Menunggu': 'l-emas', 'Ditolak': 'l-tolak' };
-  var STATUS_LABEL = { 'Menunggu': 'Menunggu Verifikasi', 'Ditolak': 'Foto Ditolak' };
+  var STATUS_CLS = { 'Hadir': 'l-hadir', 'Belum Mengirim': 'l-belum', 'Izin': 'l-izin', 'Tidak Hadir': 'l-alpa', 'Menunggu': 'l-emas', 'Ditolak': 'l-tolak', 'Libur': 'l-libur' };
+  var STATUS_LABEL = { 'Menunggu': 'Menunggu Verifikasi', 'Ditolak': 'Foto Ditolak', 'Libur': 'TPA Libur' };
   function lencanaStatus(s) { return s ? '<span class="lencana ' + (STATUS_CLS[s] || '') + '">' + esc(STATUS_LABEL[s] || s) + '</span>' : ''; }
 
   /* ---------------- Ikon (garis, gaya Lucide) ---------------- */
@@ -78,7 +78,7 @@
   /* ---------------- Klien API ---------------- */
   var BACA = {};
   function aksiBaca(d) { d.split(/\s+/).forEach(function (a) { if (a) BACA[a] = 1; }); }
-  aksiBaca('pub.awal pub.santri pub.staf auth.boot santri.home santri.riwayat lokasi.daftar staf.home staf.santri staf.pantau peringkat.harian peringkat.rekap santri.detail absen.harian absen.matriks dok.list dok.thumbs dok.foto dok.zip.rencana dok.zip.bagian laporan.riwayat laporan.unduh adm.dash adm.santri adm.kelompok adm.pengguna adm.lokasi adm.program adm.pengaturan adm.log adm.ekspor sertifikat.data pub.sertifikat.cek');
+  aksiBaca('pub.awal pub.santri pub.staf auth.boot santri.home santri.riwayat lokasi.daftar staf.home staf.santri staf.pantau peringkat.harian peringkat.rekap santri.detail absen.harian absen.matriks dok.list dok.thumbs dok.foto dok.zip.rencana dok.zip.bagian laporan.riwayat laporan.unduh adm.dash adm.santri adm.kelompok adm.pengguna adm.lokasi adm.program adm.pengaturan adm.log adm.ekspor libur.list sertifikat.data pub.sertifikat.cek');
   function ApiError(code, message, fields) { this.code = code || 'SERVER'; this.message = message || 'Terjadi kesalahan.'; this.fields = fields || null; }
   ApiError.prototype = Object.create(Error.prototype);
 

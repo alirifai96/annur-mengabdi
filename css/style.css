@@ -612,3 +612,21 @@ a.kartu.klik:active { transform: scale(.99); }
 }
 /* v1.8.1 ikon aplikasi baru di sidebar */
 .sisi .merek img[src*="ikon-app"] { width: 40px; height: 40px; padding: 0; background: none; border-radius: 11px; box-shadow: 0 0 0 1px rgba(245,215,122,.45), 0 4px 10px rgba(0,0,0,.25); }
+/* ---------- v1.9 Libur TPA ---------- */
+:root { --libur: #4F46E5; --libur-bg: #EEF2FF; }
+.l-libur { background: var(--libur-bg); color: var(--libur); }
+.sel.L { background: var(--libur-bg); color: var(--libur); }
+.kalender .hr.L { background: var(--libur-bg); color: var(--libur); }
+.catatan.libur { background: var(--libur-bg); color: #3730A3; }
+.bul.libur { background: var(--libur-bg); color: var(--libur); }
+.kartu-status.libur { background: linear-gradient(160deg, #F5F7FF, var(--libur-bg)); }
+.libur-grup { display: grid; gap: 8px; }
+.libur-tgl { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--teks-2); margin-top: 6px; }
+.libur-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--garis); border-left: 4px solid var(--libur); border-radius: 12px; background: #fff; }
+.libur-item .isi { flex: 1; min-width: 0; } .libur-item b { display: block; } .libur-item small { display: block; color: var(--teks-2); font-size: 12.5px; }
+.libur-item.lalu { opacity: .72; }
+.daftar-tpa { display: grid; gap: 6px; max-height: 38vh; overflow: auto; padding: 2px; }
+.daftar-tpa label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--garis); border-radius: 10px; cursor: pointer; }
+.daftar-tpa label:has(input:checked) { border-color: var(--libur); background: var(--libur-bg); }
+.daftar-tpa input { width: 18px; height: 18px; accent-color: var(--libur); flex: none; }
+.daftar-tpa .isi { flex: 1; min-width: 0; } .daftar-tpa small { display: block; color: var(--teks-2); font-size: 12px; }

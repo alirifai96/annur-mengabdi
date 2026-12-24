@@ -85,7 +85,7 @@
     g.fillText(item.peran === 'santri' ? 'Santri Mengabdi · Kelompok ' + item.kelompok : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 392);
     // isi
     var p = dasar.program, periode = tglPanjang(p.mulai) + ' – ' + tglPanjang(p.selesai), isi;
-    if (item.peran === 'santri') isi = 'Atas partisipasi dan pengabdiannya dalam program ' + p.nama + (item.lokasi ? ' di ' + item.lokasi : '') + ', pada ' + periode + ', dengan kehadiran ' + item.hadir + ' dari ' + item.hari + ' hari' + (item.izin ? ' (' + item.izin + ' hari izin)' : '') + '.';
+    if (item.peran === 'santri') isi = 'Atas partisipasi dan pengabdiannya dalam program ' + p.nama + (item.lokasi ? ' di ' + item.lokasi : '') + ', pada ' + periode + ', dengan kehadiran ' + item.hadir + ' dari ' + item.hari + ' hari' + (item.izin ? ' (' + item.izin + ' hari izin/libur)' : '') + '.';
     else isi = 'Atas dedikasi dan keikhlasannya membimbing ' + item.santri + ' santri dalam program ' + p.nama + ', pada ' + periode + (item.foto ? ', serta memverifikasi ' + item.foto + ' foto dokumentasi pengabdian.' : '.');
     g.fillStyle = '#1F2937'; g.font = '400 16px ' + SANS;
     var bar = bungkus(g, isi, 820), y = 426; bar.forEach(function (b) { g.fillText(b, LW / 2, y); y += 24; });
