@@ -72,7 +72,7 @@
     g.fillStyle = '#134E4A'; g.font = '700 15px ' + SANS; spasi(g, String(dasar.lembaga || '').toUpperCase(), LW / 2, 150, 2.2);
     if (dasar.alamat) { g.fillStyle = '#64748B'; g.font = '500 12px ' + SANS; g.fillText(dasar.alamat, LW / 2, 168); }
     g.fillStyle = '#0F766E'; g.font = '700 54px ' + SERIF; spasi(g, 'SERTIFIKAT', LW / 2, 226, 10);
-    var sub = item.peran === 'santri' ? 'PENGHARGAAN PENGABDIAN SANTRI' : 'PENGHARGAAN PEMBIMBING PENGABDIAN';
+    var sub = item.peran === 'santri' ? 'PENGHARGAAN PENGABDIAN SANTRI' : item.peran === 'tpa' ? 'PENGHARGAAN MITRA PENGABDIAN' : 'PENGHARGAAN PEMBIMBING PENGABDIAN';
     g.fillStyle = '#B8860B'; g.font = '700 13.5px ' + SANS; var ws = spasi(g, sub, LW / 2, 256, 4.2);
     g.strokeStyle = '#D4A017'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(LW / 2 - ws / 2 - 70, 251); g.lineTo(LW / 2 - ws / 2 - 16, 251); g.moveTo(LW / 2 + ws / 2 + 16, 251); g.lineTo(LW / 2 + ws / 2 + 70, 251); g.stroke();
     // penerima
@@ -82,15 +82,17 @@
     var wn = Math.min(760, Math.max(360, g.measureText(item.nama).width + 60));
     g.strokeStyle = '#D4A017'; g.lineWidth = 2; g.beginPath(); g.moveTo(LW / 2 - wn / 2, 364); g.lineTo(LW / 2 + wn / 2, 364); g.stroke();
     g.fillStyle = '#0F766E'; g.font = '700 16px ' + SANS;
-    g.fillText(item.peran === 'santri' ? 'Santri Mengabdi · Kelompok ' + item.kelompok : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 392);
+    g.fillText(item.peran === 'santri' ? 'Santri Mengabdi · Kelompok ' + item.kelompok : item.peran === 'tpa' ? [item.desa ? 'Desa ' + item.desa : '', item.kecamatan ? 'Kec. ' + item.kecamatan : '', item.pengelola ? 'Pengelola: ' + item.pengelola : ''].filter(Boolean).join(' · ') : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 392);
     // isi
     var p = dasar.program, periode = tglPanjang(p.mulai) + ' – ' + tglPanjang(p.selesai), isi;
     if (item.peran === 'santri') isi = 'Atas partisipasi dan pengabdiannya dalam program ' + p.nama + (item.lokasi ? ' di ' + item.lokasi : '') + ', pada ' + periode + ', dengan kehadiran ' + item.hadir + ' dari ' + item.hari + ' hari' + (item.izin ? ' (' + item.izin + ' hari izin/libur)' : '') + '.';
+    else if (item.peran === 'tpa') isi = 'Atas kesediaan, kerja sama, dan dukungannya sebagai tempat pengabdian santri ' + (dasar.lembaga || 'Pondok Pesantren An-Nur') + ' dalam program ' + p.nama + ', pada ' + periode + ', dengan menerima ' + item.santri + ' santri mengabdi' + (item.kelompok ? ' dari kelompok ' + item.kelompok : '') + '.';
     else isi = 'Atas dedikasi dan keikhlasannya membimbing ' + item.santri + ' santri dalam program ' + p.nama + ', pada ' + periode + (item.foto ? ', serta memverifikasi ' + item.foto + ' foto dokumentasi pengabdian.' : '.');
     g.fillStyle = '#1F2937'; g.font = '400 16px ' + SANS;
     var bar = bungkus(g, isi, 820), y = 426; bar.forEach(function (b) { g.fillText(b, LW / 2, y); y += 24; });
     // predikat / penghargaan
     var lencana = item.peran === 'santri' ? 'Predikat: ' + item.predikat + ' · Kehadiran ' + item.persen + '%'
+      : item.peran === 'tpa' ? 'Mitra Pengabdian · ' + item.santri + ' santri' + (item.foto ? ' · ' + item.foto + ' foto dokumentasi' : '')
       : item.juara ? 'Pembimbing Teraktif · ' + item.juara + '× juara harian' : item.top3 ? 'Pembimbing Teraktif · ' + item.top3 + '× masuk 3 besar' : '';
     y += 8; if (lencana) { pil(g, lencana, LW / 2, y + 4, '#FEF3C7', '#D4A017', '#92400E'); y += 40; }
     g.fillStyle = '#475569'; g.font = 'italic 400 13.5px ' + SANS; g.fillText('Semoga menjadi amal jariyah dan keberkahan ilmu. Barakallahu fiikum.', LW / 2, y + 8);
@@ -224,12 +226,12 @@
         var hs = A.HST[id] = A.HST[id] || { tab: admin ? 'santri' : 'saya' };
         var daftarKel = App().daftarKelompok(), kel = hs.kel || App().kelompok() || (daftarKel[0] && daftarKel[0].id) || '';
         if (!daftarKel.some(function (k) { return k.id === kel; })) kel = daftarKel[0] ? daftarKel[0].id : '';
-        var param = hs.tab === 'saya' ? {} : hs.tab === 'pembimbing' ? { pembimbing: 'semua' } : { kelompok_id: kel };
+        var param = hs.tab === 'saya' ? {} : hs.tab === 'pembimbing' ? { pembimbing: 'semua' } : hs.tab === 'tpa' ? { tpa: 1 } : { kelompok_id: kel };
         if (admin) param = App().pp(param);
         var ambil = hs.tab === 'santri' && !kel ? Promise.resolve({ items: [], kosongKel: true }) : Q('sertifikat.data', param);
         return ambil.then(function (d) {
           if (ctx.basi()) return;
-          var tabs = (admin ? [] : [['saya', 'Sertifikat saya']]).concat([['santri', 'Santri'], admin ? ['pembimbing', 'Pembimbing'] : null]).filter(Boolean);
+          var tabs = (admin ? [] : [['saya', 'Sertifikat saya']]).concat([['santri', 'Santri'], admin ? ['pembimbing', 'Pembimbing'] : null, ['tpa', 'TPA/TPQ']]).filter(Boolean);
           var items = d.items || [], layak = items.filter(function (x) { return x.layak; }).length, isi;
           var status = admin ? '<div class="catatan ' + (d.buka ? 'hijau' : 'emas') + '">' + ik(d.buka ? 'cek' : 'gembok') + '<div>' + (d.buka ? 'Santri & pembimbing <b>sudah bisa</b> mengunduh sertifikatnya sendiri.' : 'Sertifikat <b>belum dibuka</b> untuk santri & pembimbing. Hanya admin yang bisa mengunduh.') +
             ' <a href="#/a/program" id="keAtur">Atur di Pengaturan</a></div></div>' : '';
@@ -241,13 +243,13 @@
                 : '<div class="catatan emas">' + ik('awas') + '<div>' + esc(x.alasan) + '</div></div>') + '</div>' : '';
           } else {
             var pilih = hs.tab === 'santri' && daftarKel.length ? '<label class="pil-prog">' + ik('lapis') + '<select id="sKel" aria-label="Pilih kelompok">' + daftarKel.map(function (k) { return '<option value="' + k.id + '"' + (k.id === kel ? ' selected' : '') + '>' + esc(k.nama) + '</option>'; }).join('') + '</select>' + ik('bawah') + '</label>' : '';
-            isi = '<div class="kartu"><div class="kartu-h"><h3>' + (hs.tab === 'santri' ? 'Santri' : 'Pembimbing') + ' <span class="redup">· ' + layak + ' dari ' + items.length + ' layak</span></h3><div class="baris" style="gap:8px">' + pilih +
+            isi = '<div class="kartu"><div class="kartu-h"><h3>' + (hs.tab === 'santri' ? 'Santri' : hs.tab === 'tpa' ? 'TPA/TPQ mitra' : 'Pembimbing') + ' <span class="redup">· ' + layak + ' dari ' + items.length + ' layak</span></h3><div class="baris" style="gap:8px">' + pilih +
               (layak ? '<button class="btn kecil" data-unduh-semua>' + ik('unduh') + 'Unduh semua (1 PDF)</button>' : '') + '</div></div>' +
               (items.length ? '<div class="daftar">' + items.map(function (x, i) {
-                var info = x.peran === 'santri' ? 'Hadir ' + x.hadir + '/' + x.hari + ' hari · ' + x.persen + '%' + (x.lokasi ? ' · ' + esc(x.lokasi) : '') : esc(x.kelompok || '-') + ' · ' + x.santri + ' santri · ' + x.foto + ' foto diverifikasi' + (x.juara ? ' · ' + x.juara + '× juara' : '');
+                var info = x.peran === 'tpa' ? esc([x.jenis, x.desa ? 'Desa ' + x.desa : ''].filter(Boolean).join(' · ')) + ' · ' + x.santri + ' santri mengabdi' + (x.kelompok ? ' · ' + esc(x.kelompok) : '') : x.peran === 'santri' ? 'Hadir ' + x.hadir + '/' + x.hari + ' hari · ' + x.persen + '%' + (x.lokasi ? ' · ' + esc(x.lokasi) : '') : esc(x.kelompok || '-') + ' · ' + x.santri + ' santri · ' + x.foto + ' foto diverifikasi' + (x.juara ? ' · ' + x.juara + '× juara' : '');
                 return '<div class="item"><div class="avatar kecil">' + esc(A.inisial(x.nama)) + '</div><div class="isi"><b>' + esc(x.nama) + '</b><small>' + info + '</small></div>' + (x.peran === 'santri' ? lencanaPredikat(x) : '') +
                   '<button class="btn ikon" data-lihat="' + i + '" aria-label="Pratinjau ' + esc(x.nama) + '"' + (x.layak ? '' : ' disabled') + '>' + ik('mata') + '</button><button class="btn ikon" data-unduh="' + i + '" aria-label="Unduh sertifikat ' + esc(x.nama) + '"' + (x.layak ? '' : ' disabled title="' + esc(x.alasan) + '"') + '>' + ik('unduh') + '</button></div>';
-              }).join('') + '</div>' : '<div class="kosong">' + ik('orang2') + '<b>Belum ada data</b><p>' + (d.kosongKel ? 'Belum ada kelompok pada program ini.' : 'Tidak ada ' + (hs.tab === 'santri' ? 'santri aktif di kelompok ini.' : 'pembimbing yang ditugaskan.')) + '</p></div>') + '</div>';
+              }).join('') + '</div>' : '<div class="kosong">' + ik('orang2') + '<b>Belum ada data</b><p>' + (d.kosongKel ? 'Belum ada kelompok pada program ini.' : 'Tidak ada ' + (hs.tab === 'santri' ? 'santri aktif di kelompok ini.' : hs.tab === 'tpa' ? 'TPA/TPQ yang ditempati santri.' : 'pembimbing yang ditugaskan.')) + '</p></div>') + '</div>';
           }
           ctx.el.innerHTML = A.judulHal('Sertifikat Partisipasi', 'Sertifikat PDF siap cetak dengan nomor verifikasi keaslian.') + status +
             (tabs.length > 1 ? '<div class="tab-garis">' + tabs.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (hs.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') + isi;
@@ -257,7 +259,7 @@
           ctx.on('click', '[data-unduh-saya]', function (e, b) { unduhDari(d, items, items[0].nama, b); });
           ctx.on('click', '[data-unduh]', function (e, b) { var x = items[+b.dataset.unduh]; unduhDari(d, [x], x.nama, b); });
           ctx.on('click', '[data-unduh-semua]', function (e, b) {
-            var nama = hs.tab === 'pembimbing' ? 'Pembimbing' : 'Kelompok ' + ((daftarKel.filter(function (k) { return k.id === kel; })[0] || {}).nama || '');
+            var nama = hs.tab === 'pembimbing' ? 'Pembimbing' : hs.tab === 'tpa' ? 'TPA_TPQ' : 'Kelompok ' + ((daftarKel.filter(function (k) { return k.id === kel; })[0] || {}).nama || '');
             unduhDari(d, items, nama, b);
           });
           ctx.on('click', '[data-lihat]', function (e, b) {
@@ -278,7 +280,7 @@
     function tulis(h) {
       ctx.el.innerHTML = '<div class="layar"><div class="kartu tumpuk sert-cek"><div class="tengah"><img src="./img/logo.png" alt="" width="64" height="64"><h2 style="margin:8px 0 2px">Cek Keaslian Sertifikat</h2><p class="redup" style="margin:0">AN-NUR MENGABDI</p></div>' +
         '<form id="fCek" class="baris" style="gap:8px"><input class="masukan" id="kode" placeholder="XXXX-XXXX-XXXX" value="' + esc(kode) + '" autocomplete="off" spellcheck="false" style="text-transform:uppercase;flex:1"><button class="btn" type="submit">Cek</button></form>' +
-        (h === null ? '' : h.valid ? '<div class="catatan hijau">' + ik('cek') + '<div><b>Sertifikat asli.</b><br>' + esc(h.nama) + ' — ' + esc(h.peran) + (h.kelompok ? ' · Kelompok ' + esc(h.kelompok) : '') + '<br><small>' + esc(h.program) + '</small>' + (ttdKe && h.ttd && h.ttd[ttdKe - 1] ? '<div style="margin-top:8px;padding-top:8px;border-top:1px solid currentColor"><small>Ditandatangani secara elektronik oleh</small><br><b>' + esc(h.ttd[ttdKe - 1].nama) + '</b><br><small>' + esc(h.ttd[ttdKe - 1].jabatan) + (h.lembaga ? ' · ' + esc(h.lembaga) : '') + (h.terbit ? ' · ' + esc(tglPanjang(h.terbit)) : '') + '</small></div>' : '') + '</div></div>'
+        (h === null ? '' : h.valid ? '<div class="catatan hijau">' + ik('cek') + '<div><b>Sertifikat asli.</b><br>' + esc(h.nama) + ' — ' + esc(h.peran) + (h.kelompok ? ' · Kelompok ' + esc(h.kelompok) : '') + (h.desa ? ' · Desa ' + esc(h.desa) : '') + '<br><small>' + esc(h.program) + '</small>' + (ttdKe && h.ttd && h.ttd[ttdKe - 1] ? '<div style="margin-top:8px;padding-top:8px;border-top:1px solid currentColor"><small>Ditandatangani secara elektronik oleh</small><br><b>' + esc(h.ttd[ttdKe - 1].nama) + '</b><br><small>' + esc(h.ttd[ttdKe - 1].jabatan) + (h.lembaga ? ' · ' + esc(h.lembaga) : '') + (h.terbit ? ' · ' + esc(tglPanjang(h.terbit)) : '') + '</small></div>' : '') + '</div></div>'
           : '<div class="catatan merah">' + ik('awas') + '<div><b>Nomor tidak dikenali.</b> Periksa kembali penulisan nomor pada sertifikat.</div></div>') +
         '<a class="btn hantu kecil" href="#/" style="justify-self:center">Ke halaman masuk</a></div></div>';
       $('#fCek', ctx.el).onsubmit = function (e) { e.preventDefault(); A.Router.ke('#/cek-sertifikat?kode=' + encodeURIComponent($('#kode', ctx.el).value.trim().toUpperCase()), true); };
