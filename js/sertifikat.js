@@ -251,6 +251,14 @@
                   '<button class="btn ikon" data-lihat="' + i + '" aria-label="Pratinjau ' + esc(x.nama) + '"' + (x.layak ? '' : ' disabled') + '>' + ik('mata') + '</button><button class="btn ikon" data-unduh="' + i + '" aria-label="Unduh sertifikat ' + esc(x.nama) + '"' + (x.layak ? '' : ' disabled title="' + esc(x.alasan) + '"') + '>' + ik('unduh') + '</button></div>';
               }).join('') + '</div>' : '<div class="kosong">' + ik('orang2') + '<b>Belum ada data</b><p>' + (d.kosongKel ? 'Belum ada kelompok pada program ini.' : 'Tidak ada ' + (hs.tab === 'santri' ? 'santri aktif di kelompok ini.' : hs.tab === 'tpa' ? 'TPA/TPQ yang ditempati santri.' : 'pembimbing yang ditugaskan.')) + '</p></div>') + '</div>';
           }
+          if (hs.tab === 'tpa' && !d.tertutup) {
+            var ti = d.tpaInfo, diag;
+            if (!d.fiturTpa) diag = '<div class="catatan merah">' + ik('awas') + '<div><b>Server Apps Script belum diperbarui.</b> Sertifikat TPA/TPQ butuh <b>Sertifikat.gs versi 1.11 ke atas</b>. Ganti isi Sertifikat.gs di Apps Script, lalu <b>Deploy → Kelola deployment → Versi baru</b>.</div></div>';
+            else if (!ti.lokasi) diag = '<div class="catatan emas">' + ik('info') + '<div><b>Belum ada data TPA/TPQ.</b> Tambahkan lokasi di menu <b>Lokasi</b>, atau minta santri memilih/mengajukan TPA dari Profil.</div></div>';
+            else if (!layak && ti.santri) diag = '<div class="catatan emas">' + ik('info') + '<div><b>' + ti.tanpaLokasi + ' dari ' + ti.santri + ' santri belum memilih lokasi TPA/TPQ.</b> Sertifikat TPA bisa dicetak setelah ada santri yang memilih TPA tersebut di <b>Profil</b> (atau diisi admin lewat <b>Data Santri → Ubah</b>).</div></div>';
+            else if (ti.tanpaLokasi) diag = '<div class="catatan">' + ik('info') + '<div>' + ti.tanpaLokasi + ' santri belum memilih lokasi TPA/TPQ, jadi belum terhitung.</div></div>';
+            if (diag) isi = diag + isi;
+          }
           ctx.el.innerHTML = A.judulHal('Sertifikat Partisipasi', 'Sertifikat PDF siap cetak dengan nomor verifikasi keaslian.') + status +
             (tabs.length > 1 ? '<div class="tab-garis">' + tabs.map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (hs.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>' : '') + isi;
           ctx.on('click', '[data-tab]', function (e, t) { hs.tab = t.dataset.tab; ctx.segar(); });
