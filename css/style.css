@@ -630,3 +630,12 @@ a.kartu.klik:active { transform: scale(.99); }
 .daftar-tpa label:has(input:checked) { border-color: var(--libur); background: var(--libur-bg); }
 .daftar-tpa input { width: 18px; height: 18px; accent-color: var(--libur); flex: none; }
 .daftar-tpa .isi { flex: 1; min-width: 0; } .daftar-tpa small { display: block; color: var(--teks-2); font-size: 12px; }
+/* ---------- v1.10 Ekspor Excel ---------- */
+.ekspor-pilih { display: grid; gap: 10px; }
+.ekspor-btn { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; background: #fff; border: 1px solid var(--garis); border-radius: 14px; padding: 12px 14px; transition: border-color .15s, box-shadow .15s, transform .1s; }
+.ekspor-btn:hover { border-color: var(--p); box-shadow: var(--bayang); } .ekspor-btn:active { transform: scale(.985); }
+.ekspor-btn b { display: block; } .ekspor-btn small { display: block; color: var(--teks-2); font-size: 12.5px; }
+.ekspor-btn[disabled] { opacity: .6; }
+.ekspor-ik { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--p-ll); color: var(--p); }
+.ekspor-ik.emas { background: var(--emas-l); color: var(--emas-d); }
+.garis-tipis { height: 1px; background: var(--garis); margin: 4px 0; }

@@ -49,7 +49,7 @@
           '</div>' +
           '<div class="awal-prog-wadah hp-saja">' + kartuProgram(awal) + '</div>' +
           '<div class="pasang" ' + (W.App.bisaPasang() ? '' : 'hidden') + '>' + ik('pasang') + '<div class="isi"><b>Pasang aplikasi</b>Buka lebih cepat dari layar utama HP</div><button class="btn garis kecil" data-pasang>Pasang</button></div>' +
-          '<footer class="awal-kaki"><b>' + esc(lb.nama || 'Pondok Pesantren An-Nur') + '</b>' + (lb.alamat ? ' · ' + esc(lb.alamat) : '') + '<br><small>AN-NUR MENGABDI · versi 1.9 · ' + new Date().getFullYear() + '</small></footer>' +
+          '<footer class="awal-kaki"><b>' + esc(lb.nama || 'Pondok Pesantren An-Nur') + '</b>' + (lb.alamat ? ' · ' + esc(lb.alamat) : '') + '<br><small>AN-NUR MENGABDI · versi 1.10 · ' + new Date().getFullYear() + '</small></footer>' +
         '</div></section></div>';
     };
     tulis(null);
