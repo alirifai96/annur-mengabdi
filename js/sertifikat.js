@@ -87,12 +87,12 @@
     var p = dasar.program, periode = tglPanjang(p.mulai) + ' – ' + tglPanjang(p.selesai), isi;
     if (item.peran === 'santri') isi = 'Atas partisipasi dan pengabdiannya dalam program ' + p.nama + (item.lokasi ? ' di ' + item.lokasi : '') + ', pada ' + periode + ', dengan kehadiran ' + item.hadir + ' dari ' + item.hari + ' hari' + (item.izin ? ' (' + item.izin + ' hari izin/libur)' : '') + '.';
     else if (item.peran === 'tpa') isi = 'Atas kesediaan, kerja sama, dan dukungannya sebagai tempat pengabdian santri ' + (dasar.lembaga || 'Pondok Pesantren An-Nur') + ' dalam program ' + p.nama + ', pada ' + periode + ', dengan menerima ' + item.santri + ' santri mengabdi' + (item.kelompok ? ' dari kelompok ' + item.kelompok : '') + '.';
-    else isi = 'Atas dedikasi dan keikhlasannya membimbing ' + item.santri + ' santri dalam program ' + p.nama + ', pada ' + periode + (item.foto ? ', serta memverifikasi ' + item.foto + ' foto dokumentasi pengabdian.' : '.');
+    else isi = 'Atas dedikasi dan keikhlasannya membimbing ' + item.santri + ' santri dalam program ' + p.nama + ', pada ' + periode + '.';
     g.fillStyle = '#1F2937'; g.font = '400 16px ' + SANS;
     var bar = bungkus(g, isi, 820), y = 426; bar.forEach(function (b) { g.fillText(b, LW / 2, y); y += 24; });
     // predikat / penghargaan
     var lencana = item.peran === 'santri' ? 'Predikat: ' + item.predikat + ' · Kehadiran ' + item.persen + '%'
-      : item.peran === 'tpa' ? 'Mitra Pengabdian · ' + item.santri + ' santri' + (item.foto ? ' · ' + item.foto + ' foto dokumentasi' : '')
+      : item.peran === 'tpa' ? 'Mitra Pengabdian · ' + item.santri + ' santri mengabdi'
       : item.juara ? 'Pembimbing Teraktif · ' + item.juara + '× juara harian' : item.top3 ? 'Pembimbing Teraktif · ' + item.top3 + '× masuk 3 besar' : '';
     y += 8; if (lencana) { pil(g, lencana, LW / 2, y + 4, '#FEF3C7', '#D4A017', '#92400E'); y += 40; }
     g.fillStyle = '#475569'; g.font = 'italic 400 13.5px ' + SANS; g.fillText('Semoga menjadi amal jariyah dan keberkahan ilmu. Barakallahu fiikum.', LW / 2, y + 8);
