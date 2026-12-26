@@ -84,7 +84,7 @@
     g.fillStyle = '#0F766E'; g.font = '700 16px ' + SANS;
     g.fillText(item.peran === 'santri' ? 'Santri Mengabdi · Kelompok ' + item.kelompok : item.peran === 'tpa' ? [item.desa ? 'Desa ' + item.desa : '', item.kecamatan ? 'Kec. ' + item.kecamatan : '', item.pengelola ? 'Pengelola: ' + item.pengelola : ''].filter(Boolean).join(' · ') : 'Pembimbing' + (item.kelompok ? ' · Kelompok ' + item.kelompok : ''), LW / 2, 392);
     // isi
-    var p = dasar.program, periode = tglPanjang(p.mulai) + ' – ' + tglPanjang(p.selesai), isi;
+    var p = dasar.program, periode = tglPanjang(item.mulai || p.mulai) + ' – ' + tglPanjang(item.sampai || p.selesai), isi;
     if (item.peran === 'santri') isi = 'Atas partisipasi dan pengabdiannya dalam program ' + p.nama + (item.lokasi ? ' di ' + item.lokasi : '') + ', pada ' + periode + ', dengan kehadiran ' + item.hadir + ' dari ' + item.hari + ' hari' + (item.izin ? ' (' + item.izin + ' hari izin/libur)' : '') + '.';
     else if (item.peran === 'tpa') isi = 'Atas kesediaan, kerja sama, dan dukungannya sebagai tempat pengabdian santri ' + (dasar.lembaga || 'Pondok Pesantren An-Nur') + ' dalam program ' + p.nama + ', pada ' + periode + ', dengan menerima ' + item.santri + ' santri mengabdi' + (item.kelompok ? ' dari kelompok ' + item.kelompok : '') + '.';
     else isi = 'Atas dedikasi dan keikhlasannya membimbing ' + item.santri + ' santri dalam program ' + p.nama + ', pada ' + periode + '.';

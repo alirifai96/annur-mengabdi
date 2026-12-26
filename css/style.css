@@ -639,3 +639,11 @@ a.kartu.klik:active { transform: scale(.99); }
 .ekspor-ik { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none; background: var(--p-ll); color: var(--p); }
 .ekspor-ik.emas { background: var(--emas-l); color: var(--emas-d); }
 .garis-tipis { height: 1px; background: var(--garis); margin: 4px 0; }
+/* ---------- v1.12 Selesai lebih awal ---------- */
+:root { --selesai: #0E7490; --selesai-bg: #E0F2FE; }
+.l-selesai { background: var(--selesai-bg); color: var(--selesai); }
+.sel.S { background: var(--selesai-bg); color: var(--selesai); }
+.kalender .hr.S { background: var(--selesai-bg); color: var(--selesai); }
+.catatan.selesai { background: var(--selesai-bg); color: #155E75; align-items: center; }
+.bul.selesai { background: var(--selesai-bg); color: var(--selesai); }
+.kartu-status.selesai { background: linear-gradient(160deg, #F0F9FF, var(--selesai-bg)); }

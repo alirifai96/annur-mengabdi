@@ -19,8 +19,8 @@
   function geserTgl(t, n) { var d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
   function hashData(d) { var s = JSON.stringify(d), h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return h; }
   function waLink(hp) { var n = String(hp || '').replace(/\D/g, ''); if (n.indexOf('0') === 0) n = '62' + n.slice(1); return 'https://wa.me/' + n; }
-  var STATUS_CLS = { 'Hadir': 'l-hadir', 'Belum Mengirim': 'l-belum', 'Izin': 'l-izin', 'Tidak Hadir': 'l-alpa', 'Menunggu': 'l-emas', 'Ditolak': 'l-tolak', 'Libur': 'l-libur' };
-  var STATUS_LABEL = { 'Menunggu': 'Menunggu Verifikasi', 'Ditolak': 'Foto Ditolak', 'Libur': 'TPA Libur' };
+  var STATUS_CLS = { 'Hadir': 'l-hadir', 'Belum Mengirim': 'l-belum', 'Izin': 'l-izin', 'Tidak Hadir': 'l-alpa', 'Menunggu': 'l-emas', 'Ditolak': 'l-tolak', 'Libur': 'l-libur', 'Selesai': 'l-selesai' };
+  var STATUS_LABEL = { 'Menunggu': 'Menunggu Verifikasi', 'Ditolak': 'Foto Ditolak', 'Libur': 'TPA Libur', 'Selesai': 'Sudah Selesai' };
   function lencanaStatus(s) { return s ? '<span class="lencana ' + (STATUS_CLS[s] || '') + '">' + esc(STATUS_LABEL[s] || s) + '</span>' : ''; }
 
   /* ---------------- Ikon (garis, gaya Lucide) ---------------- */
