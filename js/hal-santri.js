@@ -364,11 +364,13 @@
           '<div class="kartu tumpuk"><h3>Lokasi Pengabdian</h3>' + (pilihLok ? '<div class="kartu tipis" style="background:var(--p-ll)"><div class="baris antara"><b>' + esc(pilihLok.nama_tpa) + '</b><span class="lencana ' + (pilihLok.status === 'diajukan' ? 'l-emas' : 'l-hadir') + '">' + (pilihLok.status === 'diajukan' ? 'Diajukan' : 'Disetujui') + '</span></div><div class="kecil redup">Desa ' + esc(pilihLok.desa) + '</div>' +
             (pilihLok.pengelola ? '<div class="kecil">Pengelola: ' + esc(pilihLok.pengelola) + (pilihLok.hp_pengelola ? ' · ' + esc(pilihLok.hp_pengelola) : '') + '</div>' : '') + '</div>' : '<p class="redup" style="margin:0">Belum dipilih. Cari TPA/TPQ tempat Anda mengabdi.</p>') +
           '<div class="cari">' + ik('cari') + '<input class="masukan" id="cariLok" placeholder="' + (pilihLok ? 'Ganti lokasi: cari desa atau TPA/TPQ…' : 'Cari desa atau TPA/TPQ…') + '" autocomplete="off"></div><div id="hasilLok"></div>' +
+          (pilihLok ? A.statusUsulLokasi(d.usulanLokasi, pilihLok) + '<button class="btn garis kecil" id="perbaikiLok" style="justify-self:start">' + ik('pena') + 'Perbaiki penulisan data TPA/TPQ ini</button>' : '') +
           '<button class="btn hantu kecil" id="ajukanLok" style="justify-self:start">' + ik('tambah') + 'Lokasi tidak ditemukan? Ajukan lokasi baru</button></div>';
         var cl = $('#cariLok', ctx.el); cl.oninput = function () { cari = cl.value; $('#hasilLok', ctx.el).innerHTML = daftarLok(); };
         ctx.on('click', '[data-lok]', function (e, t) { simpan({ lokasi_id: t.dataset.lok }, null); });
         ctx.on('click', '#ajukanLok', function () { A.formLokasiBaru({ nama_tpa: cari }, function (data) { simpan(data, null); }); });
         ctx.on('click', '#gantiPin', function () { A.formGantiPinSantri(); });
+        ctx.on('click', '#perbaikiLok', function () { A.formPerbaikiLokasi(pilihLok, d.usulanLokasi); });
         if (A.Sertifikat) A.Sertifikat.kartuSantri($('#sertWadah', ctx.el), ctx);
         var fh = $('#fHp', ctx.el);
         if (fh) fh.onsubmit = function (e) {

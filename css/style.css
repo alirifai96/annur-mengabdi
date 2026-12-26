@@ -647,3 +647,12 @@ a.kartu.klik:active { transform: scale(.99); }
 .catatan.selesai { background: var(--selesai-bg); color: #155E75; align-items: center; }
 .bul.selesai { background: var(--selesai-bg); color: var(--selesai); }
 .kartu-status.selesai { background: linear-gradient(160deg, #F0F9FF, var(--selesai-bg)); }
+/* ---------- v1.13 Usulan perbaikan lokasi ---------- */
+.usul-beda { display: grid; gap: 6px; background: var(--latar-2, #F8FAFC); border-radius: 10px; padding: 10px 12px; }
+.usul-baris { display: grid; grid-template-columns: 96px minmax(0, 1fr) 16px minmax(0, 1fr); gap: 8px; align-items: center; font-size: 13.5px; }
+.usul-baris small { color: var(--teks-2); font-size: 12px; }
+.usul-baris .svg-i { width: 14px; height: 14px; color: var(--teks-2); }
+.usul-lama { text-decoration: line-through; color: var(--teks-2); overflow-wrap: anywhere; }
+.usul-baris b { color: var(--p-d); overflow-wrap: anywhere; }
+.catatan .usul-baris { grid-template-columns: 84px minmax(0, 1fr) 14px minmax(0, 1fr); margin-top: 4px; }
+@media (max-width: 420px) { .usul-baris { grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr); } .usul-baris small { grid-column: 1 / -1; } }

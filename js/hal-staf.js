@@ -57,6 +57,7 @@
         var hari = d.harian.map(function (h) { return { l: A.tgl(h.tanggal), s: A.tgl(h.tanggal, 'tanpaTahun').split(' ')[0], v: h.persen }; });
         ctx.el.innerHTML = kepalaPb() + '<div class="tumpuk naik">' +
           '<div class="judul-hal judul-lebar" style="padding-top:0"><div><h2>' + esc(App().namaKelompok(App().kelompok())) + '</h2><p>' + esc(A.hariTgl(d.tanggal)) + '</p></div></div>' +
+          (((Sesi.boot || {}).badge || {}).usulanLokasi ? '<a class="kartu klik baris" href="#/p/usulan-lokasi" style="gap:12px;text-decoration:none;color:inherit"><span class="ik-bulat emas">' + ik('lokasi') + '</span><div style="flex:1"><b>' + Sesi.boot.badge.usulanLokasi + ' usulan perbaikan data TPA/TPQ</b><div class="kecil redup">Dari santri bimbingan Anda · perlu persetujuan</div></div>' + ik('kanan') + '</a>' : '') +
           (d.juaraKemarin ? (d.juaraKemarin.user_id === ((Sesi.boot || {}).me || {}).id
             ? '<a class="kartu juara-kartu saya" href="#/p/peringkat">' + ik('piala') + '<div style="flex:1;min-width:0"><small>Selamat! Anda Pembimbing Teraktif kemarin 🏅</small><b>Skor ' + d.juaraKemarin.skor + ' dari 100</b></div>' + ik('kanan') + '</a>'
             : '<a class="kartu juara-kartu" href="#/p/peringkat">' + ik('piala') + '<div style="flex:1;min-width:0"><small>Pembimbing Teraktif kemarin</small><b>' + esc(d.juaraKemarin.nama) + '</b></div><span class="juara-skor">' + d.juaraKemarin.skor + '</span>' + ik('kanan') + '</a>')
