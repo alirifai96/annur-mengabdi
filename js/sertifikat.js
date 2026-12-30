@@ -93,6 +93,7 @@
     // predikat / penghargaan
     var lencana = item.peran === 'santri' ? 'Predikat: ' + item.predikat + ' · Kehadiran ' + item.persen + '%'
       : item.peran === 'tpa' ? 'Mitra Pengabdian · ' + item.santri + ' santri mengabdi'
+      : item.peringkatKegiatan && item.peringkatKegiatan <= 3 ? (item.peringkatKegiatan === 1 ? 'Pembimbing Teraktif Selama Kegiatan' : 'Peringkat ' + item.peringkatKegiatan + ' Pembimbing Teraktif Selama Kegiatan')
       : item.juara ? 'Pembimbing Teraktif · ' + item.juara + '× juara harian' : item.top3 ? 'Pembimbing Teraktif · ' + item.top3 + '× masuk 3 besar' : '';
     y += 8; if (lencana) { pil(g, lencana, LW / 2, y + 4, '#FEF3C7', '#D4A017', '#92400E'); y += 40; }
     g.fillStyle = '#475569'; g.font = 'italic 400 13.5px ' + SANS; g.fillText('Semoga menjadi amal jariyah dan keberkahan ilmu. Barakallahu fiikum.', LW / 2, y + 8);

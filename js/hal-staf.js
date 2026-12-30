@@ -601,21 +601,21 @@
         var hi0 = (Sesi.boot || {}).hariIni, hs = A.HST[id] = A.HST[id] || { tab: 'harian', tgl: hi0, buka: {} }, saya = ((Sesi.boot || {}).me || {}).id;
         var kepala = function (sub, kanan) {
           return (peran === PB ? judulPonsel('Teraktif', '') : '') + judulHal('Pembimbing Teraktif', sub, kanan || '') +
-            '<div class="segmen">' + [['harian', 'Hari ini'], ['pekan', 'Pekan ini'], ['bulan', 'Bulan ini']].map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (hs.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
+            '<div class="segmen">' + [['harian', 'Hari ini'], ['pekan', 'Pekan'], ['bulan', 'Bulan'], ['program', 'Kegiatan']].map(function (t) { return '<button data-tab="' + t[0] + '" class="' + (hs.tab === t[0] ? 'on' : '') + '">' + t[1] + '</button>'; }).join('') + '</div>';
         };
         ctx.on('click', '[data-tab]', function (e, t) { hs.tab = t.dataset.tab; ctx.segar(); });
         if (hs.tab !== 'harian') {
           return Q('peringkat.rekap', par({ rentang: hs.tab })).then(function (d) {
             if (ctx.basi()) return;
-            var j = d.baris[0], namaRentang = hs.tab === 'pekan' ? 'Pekan' : 'Bulan';
+            var j = d.baris[0], prg = hs.tab === 'program', namaRentang = hs.tab === 'pekan' ? 'Pekan ini' : prg ? 'Selama kegiatan' : 'Bulan ini';
             var kartuJuara = j ? '<div class="juara-pekan"><svg class="jp-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>' +
-              '<span class="jp-eyebrow">' + (d.sampai < d.hariIni ? 'Juara ' : 'Sementara memimpin · ') + namaRentang + ' ini · ' + esc(A.tgl(d.dari, 'tanpaTahun')) + '–' + esc(A.tgl(d.sampai, 'tanpaTahun')) + '</span>' +
+              '<span class="jp-eyebrow">' + (prg ? ((d.program || {}).berakhir ? 'Pembimbing Teraktif Selama Kegiatan · ' : 'Sementara memimpin selama kegiatan · ') + esc((d.program || {}).nama || '') : (d.sampai < d.hariIni ? 'Juara ' : 'Sementara memimpin · ') + namaRentang + ' · ' + esc(A.tgl(d.dari, 'tanpaTahun')) + '–' + esc(A.tgl(d.sampai, 'tanpaTahun'))) + '</span>' +
               '<div class="baris" style="gap:12px"><div class="jp-av">' + esc(ini2(j.nama)) + '</div><div><b class="jp-nama">' + esc(j.nama) + (j.user_id === saya ? ' · Anda' : '') + '</b><span class="jp-kel">' + esc(j.kelompok || '') + '</span></div></div>' +
               '<div class="jp-stat"><div><b style="color:#FDE68A">' + j.juara1 + '×</b><span>juara harian</span></div><div><b>' + j.rata + '</b><span>rata-rata skor</span></div><div><b>' + j.hari + '/' + d.jumlahHari + '</b><span>hari dinilai</span></div></div>' +
               '<span class="jp-doa">“Barakallahu fiik. Semoga menjadi amal jariyah dan teladan bagi santri.”</span></div>' : '';
-            var hariJuara = hs.tab === 'pekan' ? '<div class="kartu tumpuk"><b>Juara harian ' + namaRentang.toLowerCase() + ' ini</b><div class="jh-grid">' + d.juaraHari.map(function (h) {
+            var hariJuara = hs.tab === 'pekan' || prg ? '<div class="kartu tumpuk"><b>Juara harian ' + namaRentang.toLowerCase() + '</b><div class="jh-grid' + (prg ? ' jh-panjang' : '') + '">' + d.juaraHari.map(function (h) {
               var dt = new Date(h.tanggal + 'T00:00:00'), cls = !h.user_id ? 'j-kosong' : h.user_id === (j && j.user_id) ? 'j-saya' : 'j-lain';
-              return '<div title="' + esc(h.nama || '') + '"><i class="' + cls + '">' + (h.user_id ? esc(ini2(h.nama)) : '·') + '</i><span>' + ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][dt.getDay()] + '</span></div>';
+              return '<div title="' + esc(h.nama || '') + '"><i class="' + cls + '">' + (h.user_id ? esc(ini2(h.nama)) : '·') + '</i><span>' + (prg ? dt.getDate() : ['Ahd', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'][dt.getDay()]) + '</span></div>';
             }).join('') + '</div><small class="redup">Hasil hari dikunci setiap malam pada jam penutupan.</small></div>' : '';
             ctx.el.innerHTML = kepala(esc(A.tgl(d.dari, 'tanpaTahun')) + ' – ' + esc(A.tgl(d.sampai)) + ' · ' + d.jumlahHari + ' hari sudah dikunci') + kartuJuara + hariJuara +
               (d.baris.length ? '<div class="kartu" style="padding:6px 12px"><div class="daftar">' + d.baris.map(function (r, i) {
