@@ -692,3 +692,12 @@ a.kartu.klik:active { transform: scale(.99); }
 .sv-bagian, .sv-bagian > *, .sv-soal, .sv-soal > *, .sv-selesai > *, .aksi-wali > * { min-width: 0; }
 .aksi-wali .btn { white-space: normal; text-align: center; justify-content: center; height: auto; min-height: 48px; padding-top: 10px; padding-bottom: 10px; }
 .sv-skala button { min-width: 0; }
+/* ---------- v1.15.1 Survei pop-up wajib ---------- */
+html.sv-kunci, html.sv-kunci body { overflow: hidden; }
+.sv-wajib { position: fixed; inset: 0; z-index: 9000; background: rgba(4, 40, 37, .62); backdrop-filter: blur(3px); display: flex; justify-content: center; align-items: flex-end; animation: awal-naik .25s ease-out both; }
+.sv-wajib-kotak { background: var(--bg); width: 100%; max-width: 680px; height: calc(100dvh - var(--top-safe, 0px) - 12px); border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 -10px 40px rgba(0,0,0,.25); }
+.sv-wajib-kepala { display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: #fff; border-bottom: 1px solid var(--garis); flex: none; }
+.sv-wajib-kepala b { display: block; font-size: 16px; color: var(--p-d); } .sv-wajib-kepala small { display: block; color: var(--emas-d); font-size: 12px; font-weight: 600; }
+.sv-wajib-isi { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 14px calc(24px + var(--bot-safe, 0px)); overscroll-behavior: contain; }
+.sv-wajib .sv-progres { top: -12px; }
+@media (min-width: 760px) { .sv-wajib { align-items: center; padding: 24px; } .sv-wajib-kotak { height: min(92vh, 900px); border-radius: 22px; } }

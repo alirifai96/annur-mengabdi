@@ -213,6 +213,7 @@
     terapkanBoot: function (b) {
       this.boot = b; this.me = Object.assign({}, this.me || {}, b.me);
       try { localStorage.setItem('an_me', JSON.stringify(this.me)); sessionStorage.setItem('boot_' + this.uid(), JSON.stringify(b)); } catch (e) { }
+      setTimeout(function () { if (W.AN && W.AN.cekSurveiWajib) W.AN.cekSurveiWajib(); }, 0);
     },
     bootTersimpan: function () { try { return JSON.parse(sessionStorage.getItem('boot_' + this.uid()) || 'null'); } catch (e) { return null; } },
     muatBoot: function () { var self = this; return Q('auth.boot', {}, { paksa: true }).then(function (b) { self.terapkanBoot(b); return b; }); },

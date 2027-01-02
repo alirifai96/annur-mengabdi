@@ -175,6 +175,49 @@
       });
     } });
   }
+
+  /* ---------- Pop-up wajib: tampil sampai survei selesai diisi ---------- */
+  var layarWajib = null;
+  function tutupWajib() { if (!layarWajib) return; layarWajib.remove(); layarWajib = null; document.documentElement.classList.remove('sv-kunci'); }
+  A.cekSurveiWajib = function () {
+    var Sesi = A.Sesi, b = Sesi && Sesi.boot;
+    if (!b || !b.me || b.me.wajibGanti || !b.survei || b.survei.sudah) return;
+    if (!/^(santri|pembimbing)$/.test(b.me.peran)) return;
+    if (/^#\/?(santri-masuk|staf-masuk|cek-sertifikat|survei-tpa)?($|\?)/.test(location.hash || '#/')) return;
+    if (layarWajib && document.body.contains(layarWajib)) return;
+    layarWajib = document.createElement('div');
+    layarWajib.className = 'sv-wajib'; layarWajib.setAttribute('role', 'dialog'); layarWajib.setAttribute('aria-modal', 'true'); layarWajib.setAttribute('aria-labelledby', 'svWajibJudul');
+    layarWajib.innerHTML = '<div class="sv-wajib-kotak"><div class="sv-wajib-kepala"><span class="ik-bulat emas">' + ik('daftar') + '</span><div><b id="svWajibJudul">Survei Akhir Pengabdian</b><small>Wajib diisi sebelum melanjutkan · ± 5 menit</small></div></div><div class="sv-wajib-isi" id="svWajibIsi"><div class="kartu">' + UI.kosong('jam', 'Memuat survei…', '') + '</div></div></div>';
+    document.body.appendChild(layarWajib); document.documentElement.classList.add('sv-kunci');
+    layarWajib.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); } }, true);
+    var isi = $('#svWajibIsi', layarWajib), muat = function () {
+      Q('survei.form', {}, { ttl: 0 }).then(function (d) {
+        if (!layarWajib) return;
+        if (!d.buka || d.saya) { b.survei = { sudah: !!d.saya, aksi: d.aksi }; Sesi.terapkanBoot(b); if (d.saya && d.aksi) return tampilSelesai(d.aksi); return tutupWajib(); }
+        $('#svWajibJudul', layarWajib).textContent = d.def.judul;
+        isi.innerHTML = '<p class="redup" style="margin:0 0 10px">' + esc(d.def.pengantar) + ' Pop-up ini akan tertutup setelah survei selesai dikirim.</p><div id="svFormW" class="tumpuk"></div>';
+        A.FormSurvei($('#svFormW', isi), { def: d.def, kunciDraf: d.jenis, tombol: 'Kirim jawaban & lanjutkan',
+          kirim: function (jw) { return T('survei.kirim', { jawaban: jw }).then(function (r) { b.survei = { sudah: true, aksi: r.aksi }; Sesi.terapkanBoot(b); tampilSelesai(r.aksi); return r; }); } });
+      }).catch(function (e) {
+        if (!layarWajib) return;
+        isi.innerHTML = '<div class="catatan merah">' + ik('awas') + '<div>Survei belum bisa dimuat (' + esc(e.message || 'koneksi') + ').</div></div><button class="btn penuh" data-muat-ulang-sv>' + ik('segar') + 'Coba lagi</button>';
+      });
+    };
+    function tampilSelesai(aksi) {
+      isi.scrollTop = 0; layarWajib.scrollTop = 0;
+      isi.innerHTML = '<div class="kartu tumpuk sv-selesai"><div class="tengah"><span class="sv-cek">' + ik('cek') + '</span><h2 style="margin:10px 0 4px">Jazakumullah khairan!</h2><p class="redup" style="margin:0">Jawaban Anda sudah tersimpan.</p></div>' +
+        (aksi ? A.kartuAksiWali(aksi) : '') + '<button class="btn besar penuh" data-sv-selesai>' + ik('cek') + 'Selesai, lanjutkan</button></div>';
+      UI.toast('Survei terkirim. Terima kasih!');
+    }
+    layarWajib.addEventListener('click', function (e) {
+      if (e.target.closest('[data-sv-selesai]')) { tutupWajib(); if (A.Router && A.Router.muatUlang) A.Router.muatUlang(); }
+      else if (e.target.closest('[data-muat-ulang-sv]')) { isi.innerHTML = '<div class="kartu">' + UI.kosong('jam', 'Memuat survei…', '') + '</div>'; muat(); }
+    });
+    muat();
+  };
+  W.addEventListener('hashchange', function () { setTimeout(A.cekSurveiWajib, 50); });
+  if (A.Sesi && A.Sesi.boot) setTimeout(A.cekSurveiWajib, 0);
+
   halHasil('pembimbing', 'p/survei-hasil');
   halHasil('admin', 'a/survei-hasil');
 })(window);
