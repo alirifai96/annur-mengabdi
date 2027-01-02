@@ -656,3 +656,39 @@ a.kartu.klik:active { transform: scale(.99); }
 .usul-baris b { color: var(--p-d); overflow-wrap: anywhere; }
 .catatan .usul-baris { grid-template-columns: 84px minmax(0, 1fr) 14px minmax(0, 1fr); margin-top: 4px; }
 @media (max-width: 420px) { .usul-baris { grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr); } .usul-baris small { grid-column: 1 / -1; } }
+/* ---------- v1.15 Survei ---------- */
+.sv-progres { position: sticky; top: calc(var(--top-safe, 0px) + 56px); z-index: 5; background: var(--bg); padding: 6px 0 8px; }
+.sv-bar { height: 6px; border-radius: 99px; background: var(--garis-2); overflow: hidden; }
+.sv-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--p), var(--emas)); border-radius: 99px; transition: width .25s; }
+.sv-progres small { display: block; margin-top: 4px; color: var(--teks-2); font-size: 12px; }
+.sv-eyebrow { font-size: 11.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--emas-d); }
+.sv-soal { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--garis); }
+.sv-soal.kurang { background: #FFF7ED; margin: 0 -12px; padding: 12px; border-radius: 10px; box-shadow: inset 3px 0 0 #F97316; }
+.sv-teks { font-weight: 600; line-height: 1.45; display: flex; gap: 8px; }
+.sv-no { flex: none; width: 24px; height: 24px; border-radius: 8px; background: var(--p-ll); color: var(--p); font-size: 12px; display: grid; place-items: center; font-weight: 800; }
+.sv-skala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.sv-skala button { font: inherit; font-weight: 800; font-size: 16px; height: 46px; border-radius: 12px; border: 1.5px solid var(--garis); background: #fff; color: var(--teks-2); cursor: pointer; transition: all .12s; }
+.sv-skala button:hover { border-color: var(--p); }
+.sv-skala button.on { background: var(--p); border-color: var(--p); color: #fff; transform: translateY(-1px); box-shadow: 0 4px 10px rgba(15,118,110,.25); }
+.sv-ujung { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--teks-2); margin-top: -2px; }
+.sv-opsi { display: flex; flex-wrap: wrap; gap: 6px; }
+.sv-opsi button { font: inherit; font-size: 14px; padding: 9px 14px; border-radius: 999px; border: 1.5px solid var(--garis); background: #fff; color: var(--teks); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; min-height: 40px; }
+.sv-opsi button i { font-style: normal; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid currentColor; display: grid; place-items: center; font-size: 11px; }
+.sv-opsi button.on { background: var(--p-ll); border-color: var(--p); color: var(--p-d); font-weight: 700; }
+.sv-soal textarea, .sv-soal input { width: 100%; }
+.aksi-wali { display: grid; gap: 10px; border: 1.5px solid var(--emas); background: linear-gradient(160deg, #FFFBEB, #FEF3C7); }
+.aksi-wali .btn.besar { background: linear-gradient(145deg, #E9B730, #B7860B); border-color: #B7860B; color: #fff; text-decoration: none; }
+.sv-selesai .sv-cek { width: 64px; height: 64px; border-radius: 50%; display: inline-grid; place-items: center; background: var(--p-ll); color: var(--p); }
+.sv-selesai .sv-cek .svg-i { width: 32px; height: 32px; }
+.sv-publik { max-width: 620px; width: 100%; margin: 0 auto; padding: 20px 14px 40px; }
+.sv-hasil { display: grid; gap: 6px; padding: 10px 0; border-top: 1px solid var(--garis); }
+.sv-dist { display: flex; height: 22px; border-radius: 8px; overflow: hidden; gap: 2px; }
+.sv-dist i { font-style: normal; font-size: 11px; font-weight: 700; color: #fff; display: grid; place-items: center; min-width: 0; }
+.sv-dist .d1 { background: #DC2626; } .sv-dist .d2 { background: #F97316; } .sv-dist .d3 { background: #94A3B8; } .sv-dist .d4 { background: #14A094; } .sv-dist .d5 { background: #0F766E; }
+.sv-batang { display: grid; gap: 5px; } .sv-batang > div { display: grid; grid-template-columns: minmax(0, 170px) 1fr 28px; gap: 8px; align-items: center; font-size: 13px; }
+.sv-b { height: 10px; background: var(--garis-2); border-radius: 99px; overflow: hidden; } .sv-b i { display: block; height: 100%; background: var(--p); border-radius: 99px; }
+.sv-kutip { display: grid; gap: 6px; } .sv-kutip blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--emas); background: #FFFBEB; border-radius: 0 8px 8px 0; font-size: 13.5px; }
+.sv-kutip blockquote small { display: block; color: var(--teks-2); font-size: 11.5px; margin-top: 2px; }
+.sv-bagian, .sv-bagian > *, .sv-soal, .sv-soal > *, .sv-selesai > *, .aksi-wali > * { min-width: 0; }
+.aksi-wali .btn { white-space: normal; text-align: center; justify-content: center; height: auto; min-height: 48px; padding-top: 10px; padding-bottom: 10px; }
+.sv-skala button { min-width: 0; }

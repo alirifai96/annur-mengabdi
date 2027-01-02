@@ -95,7 +95,7 @@
         var peringatan = !d.lokasi ? '<a class="catatan emas" href="#/s/profil">' + ik('awas') + '<div style="flex:1"><b>Profil belum lengkap</b> — isi lokasi pengabdian Anda.</div>' + ik('kanan') + '</a>' : '';
         var pb = d.pembimbing.length ? d.pembimbing.join(', ') : 'Belum ditetapkan';
         ctx.el.innerHTML = kepala(d.me.nama, 'Assalamu\'alaikum,', '<div class="baris"><span class="pil-kel">' + esc(d.kelompok ? d.kelompok.nama : '') + '</span><a class="btn ikon" href="#/keluar" aria-label="Keluar">' + ik('keluar') + '</a></div>') +
-          '<div class="tumpuk naik">' + kartuStatus + bannerTolak + peringatan +
+          '<div class="tumpuk naik">' + kartuStatus + (A.kartuSurvei ? A.kartuSurvei(d.survei, 's/survei') : '') + bannerTolak + peringatan +
           (hi.status === 'Selesai' ? '' : A.kartuBeruntun(d.beruntun)) +
           '<div class="grid2"><div class="stat"><span>Kehadiran</span><b class="angka" style="color:var(--p)">' + (st.persen != null ? st.persen : d.hariBerjalan ? Math.round(st.hadir / d.hariBerjalan * 100) : 0) + '%</b><span>' + st.hadir + ' dari ' + (d.hariBerjalan || 0) + ' hari' + (st.menunggu ? ' · ' + st.menunggu + ' menunggu' : '') + '</span></div>' +
           '<div class="stat"><span>Apresiasi</span><b class="angka" style="color:#B45309">' + (d.apresiasi || 0) + '</b><span>pesan dari pembimbing</span></div></div>' +
